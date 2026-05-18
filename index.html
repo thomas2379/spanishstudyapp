@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Español — Spanish Study</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #ededed;
+    --papyrus: #e0e0e0;
+    --nile: #102019;
+    --gold: #dc7b40;
+    --gold-light: #e8975e;
+    --rust: #dc7b40;
+    --moss: #1f3e30;
+    --ink: #102019;
+    --mist: #6a7f76;
+    --card-bg: #ffffff;
+    --shadow: 0 4px 24px rgba(16,32,25,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--sand);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 10%, rgba(220,123,64,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(16,32,25,0.05) 0%, transparent 50%);
+  }
+
+  header {
+    background: var(--nile);
+    color: var(--sand);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--gold);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .logo-ar {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 0.5px;
+    font-style: italic;
+  }
+
+  .logo-en {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    color: var(--mist);
+    font-style: italic;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.7rem;
+    color: var(--mist);
+  }
+
+  .stat-num {
+    color: var(--gold-light);
+    font-weight: 500;
+    font-size: 1rem;
+  }
+
+  nav {
+    display: flex;
+    gap: 0;
+    background: var(--papyrus);
+    border-bottom: 1px solid rgba(200,149,42,0.3);
+    overflow-x: auto;
+    padding: 0 1rem;
+  }
+
+  nav button {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.72rem;
+    padding: 0.85rem 1.2rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--mist);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  nav button.active, nav button:hover {
+    color: var(--nile);
+    border-bottom-color: var(--gold);
+  }
+
+  nav button.active { font-weight: 500; color: var(--ink); }
+
+  main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* BROWSE */
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin-top: 0.5rem;
+  }
+
+  .category-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(200,149,42,0.2);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .cat-header {
+    padding: 0.9rem 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-left: 4px solid var(--gold);
+  }
+
+  .cat-header:hover { background: var(--papyrus); }
+
+  .cat-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .cat-count {
+    font-size: 0.7rem;
+    color: var(--mist);
+    background: var(--papyrus);
+    padding: 0.2rem 0.5rem;
+    border-radius: 20px;
+  }
+
+  .cat-items {
+    display: none;
+    padding: 0.5rem 0;
+    border-top: 1px solid rgba(200,149,42,0.15);
+    max-height: 320px;
+    overflow-y: auto;
+  }
+
+  .cat-items.open { display: block; }
+
+  .vocab-row {
+    padding: 0.5rem 1.1rem;
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    border-bottom: 1px solid rgba(200,149,42,0.07);
+    font-size: 0.78rem;
+    transition: background 0.15s;
+  }
+
+  .vocab-row:hover { background: rgba(200,149,42,0.05); }
+
+  .vocab-arabic {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    color: var(--rust);
+    min-width: 160px;
+    font-size: 0.95rem;
+  }
+
+  .vocab-english { color: var(--nile); flex: 1; }
+
+  /* FLASHCARD */
+  .flashcard-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1rem 0;
+  }
+
+  .deck-select {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .deck-btn {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.7rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--gold);
+    background: none;
+    cursor: pointer;
+    color: var(--nile);
+    border-radius: 2px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .deck-btn.selected, .deck-btn:hover {
+    background: var(--gold);
+    color: white;
+  }
+
+  .card-wrapper {
+    perspective: 1000px;
+    width: 100%;
+    max-width: 520px;
+    height: 260px;
+    cursor: pointer;
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .card-inner.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    background: var(--card-bg);
+    border: 1px solid rgba(200,149,42,0.3);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+
+  .card-back { transform: rotateY(180deg); }
+
+  .card-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--mist);
+    margin-bottom: 1rem;
+  }
+
+  .card-arabic {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--rust);
+    margin-bottom: 0.5rem;
+  }
+
+  .card-english {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    color: var(--nile);
+    margin-bottom: 0.5rem;
+  }
+
+  .card-hint {
+    font-size: 0.72rem;
+    color: var(--mist);
+    margin-top: 0.75rem;
+  }
+
+  .card-counter {
+    font-size: 0.72rem;
+    color: var(--mist);
+  }
+
+  .card-controls {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .ctrl-btn {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.75rem;
+    padding: 0.6rem 1.4rem;
+    border: 1px solid var(--nile);
+    background: var(--nile);
+    color: var(--sand);
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .ctrl-btn:hover { background: var(--gold); border-color: var(--gold); }
+  .ctrl-btn.ghost { background: none; color: var(--nile); }
+  .ctrl-btn.ghost:hover { background: var(--papyrus); }
+
+
+  /* UPLOAD */
+  .upload-area {
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .drop-zone {
+    border: 2px dashed rgba(200,149,42,0.5);
+    border-radius: 6px;
+    padding: 3rem 2rem;
+    text-align: center;
+    background: var(--card-bg);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--gold);
+    background: var(--papyrus);
+  }
+
+  .drop-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+
+  .drop-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--nile);
+    margin-bottom: 0.5rem;
+  }
+
+  .drop-sub { font-size: 0.72rem; color: var(--mist); }
+
+  textarea.paste-area {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.75rem;
+    padding: 1rem;
+    border: 1px solid rgba(200,149,42,0.3);
+    border-radius: 4px;
+    background: var(--card-bg);
+    color: var(--ink);
+    resize: vertical;
+    min-height: 160px;
+    width: 100%;
+    outline: none;
+  }
+
+  textarea.paste-area:focus { border-color: var(--gold); }
+
+  .upload-actions { display: flex; gap: 0.75rem; }
+
+  .info-box {
+    background: var(--card-bg);
+    border: 1px solid rgba(200,149,42,0.2);
+    border-left: 3px solid var(--gold);
+    border-radius: 4px;
+    padding: 1rem 1.25rem;
+    font-size: 0.75rem;
+    color: var(--mist);
+    line-height: 1.6;
+  }
+
+  .info-box strong { color: var(--nile); }
+
+  .progress-bar-wrap {
+    height: 3px;
+    background: rgba(200,149,42,0.2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--nile);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(200,149,42,0.3);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--nile);
+    color: var(--sand);
+    padding: 0.75rem 1.25rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    border-left: 3px solid var(--gold);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 999;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--mist);
+    font-size: 0.8rem;
+  }
+
+  /* SRS REVIEW */
+  .srs-dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .srs-stat {
+    background: var(--card-bg);
+    border: 1px solid rgba(200,149,42,0.2);
+    border-radius: 4px;
+    padding: 1rem 1.25rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .srs-stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    display: block;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+
+  .srs-stat-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--mist);
+  }
+
+  .srs-due { color: var(--rust); }
+  .srs-streak { color: var(--gold); }
+  .srs-total { color: var(--nile); }
+  .srs-mastered { color: var(--moss); }
+
+  .srs-card-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .rating-btns {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .rate-btn {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.72rem;
+    padding: 0.55rem 1rem;
+    border-radius: 3px;
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+
+  .rate-btn:hover { opacity: 0.8; transform: translateY(-1px); }
+
+  .rate-again { background: rgba(184,74,44,0.1); border-color: var(--rust); color: var(--rust); }
+  .rate-hard  { background: rgba(200,149,42,0.1); border-color: var(--gold); color: #8a6010; }
+  .rate-good  { background: rgba(74,103,65,0.12); border-color: var(--moss); color: var(--moss); }
+  .rate-easy  { background: rgba(26,58,74,0.1); border-color: var(--nile); color: var(--nile); }
+
+  .srs-empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    background: var(--card-bg);
+    border: 1px solid rgba(200,149,42,0.2);
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .srs-empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+  .srs-empty-title { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--nile); margin-bottom: 0.5rem; }
+  .srs-empty-sub { font-size: 0.75rem; color: var(--mist); }
+
+  .weak-list {
+    width: 100%;
+    max-width: 520px;
+    background: var(--card-bg);
+    border: 1px solid rgba(200,149,42,0.2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .weak-list-title {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--mist);
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid rgba(200,149,42,0.15);
+  }
+
+  .weak-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+    border-bottom: 1px solid rgba(200,149,42,0.07);
+    align-items: center;
+  }
+
+  .weak-ar { font-family: 'Cormorant Garamond', serif; color: var(--rust); font-size: 0.95rem; font-weight: 600; }
+  .weak-en { color: var(--mist); }
+  .weak-badge {
+    font-size: 0.65rem;
+    background: rgba(184,74,44,0.1);
+    color: var(--rust);
+    border-radius: 10px;
+    padding: 0.15rem 0.45rem;
+  }
+
+  /* EXPORT */
+  .export-box {
+    background: var(--card-bg);
+    border: 1px solid rgba(200,149,42,0.2);
+    border-radius: 4px;
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .export-label { font-size: 0.78rem; color: var(--nile); }
+  .export-sub { font-size: 0.68rem; color: var(--mist); margin-top: 0.2rem; }
+
+  @media (max-width: 600px) {
+    header { padding: 0.85rem 1rem; gap: 0.5rem; }
+    .stats-bar { display: none; }
+    .sync-status { font-size: 0.6rem; padding: 0.25rem 0.55rem; }
+    main { padding: 1.25rem 1rem; }
+    .srs-dashboard { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* DELETE BUTTON */
+  .vocab-delete {
+    opacity: 0;
+    background: none;
+    border: none;
+    color: var(--mist);
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 0 0.4rem;
+    margin-left: auto;
+    transition: opacity 0.15s, color 0.15s, transform 0.15s;
+    font-family: 'Manrope', sans-serif;
+  }
+  .vocab-row:hover .vocab-delete,
+  .weak-row:hover .vocab-delete {
+    opacity: 0.55;
+  }
+  .vocab-delete:hover {
+    opacity: 1 !important;
+    color: var(--rust);
+    transform: scale(1.15);
+  }
+
+  /* VERB GROUPS */
+  .verb-group {
+    border-bottom: 1px solid rgba(200,149,42,0.1);
+  }
+  .verb-group-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    padding: 0.55rem 1.1rem;
+    cursor: pointer;
+    background: rgba(220,123,64,0.04);
+    transition: background 0.15s;
+  }
+  .verb-group-header:hover {
+    background: rgba(220,123,64,0.09);
+  }
+  .verb-infinitive {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    color: var(--rust);
+    font-size: 1rem;
+  }
+  .verb-english {
+    flex: 1;
+    color: var(--mist);
+    font-size: 0.75rem;
+    font-style: italic;
+  }
+  .verb-toggle {
+    color: var(--mist);
+    font-size: 0.7rem;
+    transition: transform 0.2s;
+  }
+  .verb-group.open .verb-toggle { transform: rotate(180deg); }
+  .verb-conjugations { display: none; padding-left: 0.6rem; background: rgba(255,255,255,0.5); }
+  .verb-group.open .verb-conjugations { display: block; }
+
+  /* SYNC INDICATOR */
+  .sync-status {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.65rem;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    font-size: 0.65rem;
+    color: var(--mist);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: default;
+    transition: all 0.2s;
+  }
+  .sync-status .sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #6b7280;
+    transition: background 0.3s;
+  }
+  .sync-status.synced .sync-dot { background: #4ade80; }
+  .sync-status.syncing .sync-dot { background: #facc15; animation: syncPulse 1s ease-in-out infinite; }
+  .sync-status.offline .sync-dot { background: #9ca3af; }
+  .sync-status.error .sync-dot { background: #ef4444; }
+  @keyframes syncPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-ar">Español</span>
+    <span class="logo-en">Spanish Study</span>
+  </div>
+  <div class="stats-bar">
+    <div><span class="stat-num" id="totalWords">0</span><br>words</div>
+    <div><span class="stat-num" id="totalVerbs">0</span><br>verbs</div>
+    <div><span class="stat-num" id="totalPhrases">0</span><br>phrases</div>
+  </div>
+  <div class="sync-status offline" id="syncStatus" title="Cloud sync status">
+    <span class="sync-dot"></span>
+    <span id="syncStatusText">offline</span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('browse')">Browse</button>
+  <button onclick="showTab('review')">Flashcards <span id="navDueBadge" style="display:none;background:var(--rust);color:white;border-radius:10px;padding:0.1rem 0.4rem;font-size:0.65rem;margin-left:0.3rem"></span></button>
+  <button onclick="showTab('upload')">+ Add / Export</button>
+</nav>
+
+<main>
+  <!-- REVIEW TAB (SRS) -->
+  <div id="tab-review" style="display:none">
+    <div class="section-title">Spaced Repetition Review</div>
+
+    <div class="srs-dashboard">
+      <div class="srs-stat">
+        <span class="srs-stat-num srs-due" id="srsDueCount">0</span>
+        <span class="srs-stat-label" id="srsDueLabel">Due today</span>
+        <span style="font-size:0.6rem;color:var(--mist);display:block;margin-top:0.25rem;letter-spacing:0.04em" id="srsDueExtra"></span>
+      </div>
+      <div class="srs-stat">
+        <span class="srs-stat-num srs-streak" id="srsStreak">0</span>
+        <span class="srs-stat-label">Day streak</span>
+      </div>
+      <div class="srs-stat">
+        <span class="srs-stat-num srs-mastered" id="srsMastered">0</span>
+        <span class="srs-stat-label">Mastered (21d+)</span>
+      </div>
+      <div class="srs-stat">
+        <span class="srs-stat-num srs-total" id="srsNewToday">0</span>
+        <span class="srs-stat-label">New today / 50</span>
+      </div>
+    </div>
+
+    <div style="margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:flex-start">
+      <div style="flex:0 0 auto">
+        <div style="font-size:0.68rem;color:var(--mist);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem">Direction</div>
+        <div class="deck-select" id="directionSelect">
+          <button class="deck-btn" id="dirBtnEs2En" onclick="setReviewDirection('es2en')">Spanish → English</button>
+          <button class="deck-btn" id="dirBtnEn2Es" onclick="setReviewDirection('en2es')">English → Spanish</button>
+        </div>
+      </div>
+      <div style="flex:1 1 auto;min-width:200px">
+        <div style="font-size:0.68rem;color:var(--mist);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem">Category filter</div>
+        <div class="deck-select" id="reviewCatSelect"></div>
+      </div>
+    </div>
+
+    <div class="srs-card-area" id="srsCardArea">
+      <!-- filled by JS -->
+    </div>
+
+    <div id="srsWeakSection" style="display:none;margin-top:1.5rem;display:flex;flex-direction:column;align-items:center;gap:0.5rem">
+      <div class="weak-list" id="srsWeakList"></div>
+    </div>
+  </div>
+
+  <!-- BROWSE TAB -->
+  <div id="tab-browse">
+    <div class="section-title">All Categories</div>
+    <div class="category-grid" id="categoryGrid"></div>
+  </div>
+
+
+
+  <!-- UPLOAD TAB -->
+  <div id="tab-upload" style="display:none">
+    <div class="section-title">Add Material</div>
+    <div class="upload-area">
+      <div class="info-box">
+        <strong>How it works:</strong> Paste vocabulary or sentences in any format — your lesson notes, word lists, verb conjugations. Claude will parse it and add new items without duplicates. 
+        Accepted formats: <em>Arabic = English</em>, <em>English — Arabic</em>, plain word lists, or sentence pairs.
+      </div>
+      <div>
+        <div style="font-size:0.72rem;color:var(--mist);margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.08em;">Paste your lesson content</div>
+        <textarea class="paste-area" id="pasteInput" placeholder="e.g.
+Ketaab = book
+Sa7ba = female friend
+Ana baroo7 el gym = I go to the gym
+
+Or just paste raw lesson notes — it'll figure it out."></textarea>
+      </div>
+      <div style="font-size:0.72rem;color:var(--mist)">Category (optional):</div>
+      <input type="text" id="uploadCat" placeholder="e.g. Lesson 5, Food, Body parts..." 
+        style="font-family:'Manrope',sans-serif;font-size:0.78rem;padding:0.6rem 0.9rem;border:1px solid rgba(200,149,42,0.3);border-radius:3px;background:var(--card-bg);color:var(--ink);width:100%;outline:none">
+      <div class="upload-actions">
+        <button class="ctrl-btn" onclick="processUpload()">Parse & Add</button>
+        <button class="ctrl-btn ghost" onclick="document.getElementById('pasteInput').value=''">Clear</button>
+      </div>
+      <div id="uploadResult" style="display:none" class="info-box"></div>
+
+      <!-- EXPORT / IMPORT -->
+      <div style="margin-top:1rem">
+        <div class="section-title" style="font-size:1.1rem">Export & Import</div>
+        <div class="info-box" style="margin-bottom:1rem">
+          <strong>Save your data:</strong> Export downloads a JSON file with all your vocab <em>and</em> SRS progress. When you get a new version of the app, import that file to pick up exactly where you left off — no data lost.
+        </div>
+        <div class="export-box">
+          <div>
+            <div class="export-label">📥 Export all data</div>
+            <div class="export-sub">Vocab + SRS progress → espanol_backup.json</div>
+          </div>
+          <button class="ctrl-btn" onclick="exportData()">Download backup</button>
+        </div>
+        <div class="export-box" style="margin-top:0.75rem">
+          <div>
+            <div class="export-label">📤 Import backup</div>
+            <div class="export-sub">Load a espanol_backup.json — merges without duplicates</div>
+          </div>
+          <label class="ctrl-btn" style="cursor:pointer">
+            Load file
+            <input type="file" accept=".json" onchange="importData(event)" style="display:none">
+          </label>
+        </div>
+        <div id="importResult" style="display:none;margin-top:0.75rem" class="info-box"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const DB_KEY = 'espanol_vocab_v2';
+const SRS_KEY = 'espanol_srs_v2';
+const META_KEY = 'espanol_meta_v2';
+const VOCAB_VERSION_KEY = 'espanol_vocab_version';
+const CURRENT_VOCAB_VERSION = 5; // bump this each time vocab is updated
+
+function loadDB() {
+  try { const r = localStorage.getItem(DB_KEY); if (r) return JSON.parse(r); } catch(e) {}
+  return null;
+}
+function saveDBLocal(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function saveDB(db) { saveDBLocal(db); queueCloudSync(); }
+
+function loadSRS() {
+  try { const r = localStorage.getItem(SRS_KEY); if (r) return JSON.parse(r); } catch(e) {}
+  return {};
+}
+function saveSRSLocal(srs) { localStorage.setItem(SRS_KEY, JSON.stringify(srs)); }
+function saveSRS(srs) { saveSRSLocal(srs); queueCloudSync(); }
+
+function loadMeta() {
+  try { const r = localStorage.getItem(META_KEY); if (r) return JSON.parse(r); } catch(e) {}
+  return { streak: 0, lastStudyDate: null };
+}
+function saveMetaLocal(m) { localStorage.setItem(META_KEY, JSON.stringify(m)); }
+function saveMeta(m) { saveMetaLocal(m); queueCloudSync(); }
+
+function initDB() {
+  const existing = loadDB();
+  const lastVersion = parseInt(localStorage.getItem(VOCAB_VERSION_KEY) || '0');
+  const db = existing || { categories: {} };
+
+  // ---- GENDER & ARTICLES ----
+  add(db, 'Gender & Articles', [
+    {ar:'el hombre', en:'the man'},
+    {ar:'un hombre', en:'a man'},
+    {ar:'la mujer', en:'the woman'},
+    {ar:'una mujer', en:'a woman'},
+    {ar:'los hombres', en:'the men'},
+    {ar:'unos hombres', en:'some men'},
+    {ar:'las mujeres', en:'the women'},
+    {ar:'unas mujeres', en:'some women'},
+    {ar:'el mundo', en:'the world'},
+    {ar:'la cerveza', en:'the beer'},
+    {ar:'el ordenador', en:'the computer'},
+    {ar:'el porcentaje', en:'the percentage'},
+    {ar:'el programa', en:'the program'},
+    {ar:'el problema', en:'the problem'},
+    {ar:'el idioma', en:'the language'},
+    {ar:'la nación', en:'the nation'},
+    {ar:'la ciudad', en:'the city'},
+    {ar:'la libertad', en:'the freedom'},
+    {ar:'la actitud', en:'the attitude'},
+    {ar:'el/la estudiante', en:'the student'},
+    {ar:'el/la turista', en:'the tourist'},
+  ]);
+
+  // ---- DEMONSTRATIVES ----
+  add(db, 'Demonstratives', [
+    {ar:'este', en:'this (m sg)'},
+    {ar:'esta', en:'this (f sg)'},
+    {ar:'estos', en:'these (m pl)'},
+    {ar:'estas', en:'these (f pl)'},
+    {ar:'ese', en:'that (m sg)'},
+    {ar:'esa', en:'that (f sg)'},
+    {ar:'esos', en:'those (m pl)'},
+    {ar:'esas', en:'those (f pl)'},
+  ]);
+
+  // ---- NUMBERS ----
+  add(db, 'Numbers', [
+    {ar:'cero', en:'0'},
+    {ar:'uno', en:'1'},
+    {ar:'dos', en:'2'},
+    {ar:'tres', en:'3'},
+    {ar:'cuatro', en:'4'},
+    {ar:'cinco', en:'5'},
+    {ar:'seis', en:'6'},
+    {ar:'siete', en:'7'},
+    {ar:'ocho', en:'8'},
+    {ar:'nueve', en:'9'},
+    {ar:'diez', en:'10'},
+    {ar:'once', en:'11'},
+    {ar:'doce', en:'12'},
+    {ar:'trece', en:'13'},
+    {ar:'catorce', en:'14'},
+    {ar:'quince', en:'15'},
+    {ar:'dieciséis', en:'16'},
+    {ar:'diecisiete', en:'17'},
+    {ar:'dieciocho', en:'18'},
+    {ar:'diecinueve', en:'19'},
+    {ar:'veinte', en:'20'},
+    {ar:'veintiuno', en:'21'},
+    {ar:'veintidós', en:'22'},
+    {ar:'veintitrés', en:'23'},
+    {ar:'treinta', en:'30'},
+    {ar:'cuarenta', en:'40'},
+    {ar:'cincuenta', en:'50'},
+    {ar:'sesenta', en:'60'},
+    {ar:'setenta', en:'70'},
+    {ar:'ochenta', en:'80'},
+    {ar:'noventa', en:'90'},
+    {ar:'cien', en:'100'},
+    {ar:'doscientos', en:'200'},
+    {ar:'trescientos', en:'300'},
+    {ar:'cuatrocientos', en:'400'},
+    {ar:'quinientos', en:'500'},
+    {ar:'mil', en:'1,000'},
+    {ar:'dos mil', en:'2,000'},
+    {ar:'un millón', en:'1,000,000'},
+  ]);
+
+  // ---- APPEARANCE ----
+  add(db, 'Appearance', [
+    {ar:'alto', en:'tall (m)'},
+    {ar:'baja', en:'short (f)'},
+    {ar:'bajo', en:'short (m)'},
+    {ar:'rubio', en:'blond (m)'},
+    {ar:'rubia', en:'blond (f)'},
+    {ar:'moreno', en:'dark-skinned (m)'},
+    {ar:'morena', en:'dark-skinned (f)'},
+    {ar:'guapo', en:'handsome (m)'},
+    {ar:'guapa', en:'pretty (f)'},
+    {ar:'feo', en:'ugly (m)'},
+    {ar:'fea', en:'ugly (f)'},
+    {ar:'gordo', en:'fat (m)'},
+    {ar:'gorda', en:'fat (f)'},
+    {ar:'delgado', en:'thin (m)'},
+    {ar:'delgada', en:'thin (f)'},
+    {ar:'joven', en:'young'},
+    {ar:'viejo', en:'old (m)'},
+    {ar:'vieja', en:'old (f)'},
+  ]);
+
+  // ---- CHARACTER ----
+  add(db, 'Character', [
+    {ar:'simpático', en:'friendly (m)'},
+    {ar:'simpática', en:'friendly (f)'},
+    {ar:'antipático', en:'unfriendly (m)'},
+    {ar:'antipática', en:'unfriendly (f)'},
+    {ar:'serio', en:'serious (m)'},
+    {ar:'travieso', en:'naughty (m)'},
+    {ar:'divertido', en:'funny (m)'},
+    {ar:'aburrido', en:'boring (m)'},
+    {ar:'perezoso', en:'lazy (m)'},
+    {ar:'tímido', en:'shy (m)'},
+    {ar:'pesado', en:'annoying (m)'},
+    {ar:'cariñoso', en:'sweet (m)'},
+    {ar:'sociable', en:'sociable'},
+    {ar:'inteligente', en:'intelligent'},
+    {ar:'amable', en:'nice'},
+    {ar:'agradable', en:'pleasant'},
+    {ar:'pedante', en:'arrogant'},
+    {ar:'alegre', en:'happy/cheerful'},
+    {ar:'independiente', en:'independent'},
+    {ar:'trabajador', en:'hardworking (m)'},
+    {ar:'trabajadora', en:'hardworking (f)'},
+    {ar:'emprendedor', en:'enterprising'},
+    {ar:'soñador', en:'dreamer'},
+    {ar:'encantador', en:'charming'},
+    {ar:'pesimista', en:'pessimistic'},
+    {ar:'optimista', en:'optimistic'},
+    {ar:'realista', en:'realistic'},
+    {ar:'egoísta', en:'egoistic'},
+    {ar:'entusiasta', en:'enthusiastic'},
+  ]);
+
+  // ---- BODY ----
+  add(db, 'Body & Hair', [
+    {ar:'la cara', en:'the face'},
+    {ar:'el pelo', en:'the hair'},
+    {ar:'los ojos', en:'the eyes'},
+    {ar:'la nariz', en:'the nose'},
+    {ar:'la boca', en:'the mouth'},
+    {ar:'una barba', en:'a beard'},
+    {ar:'un bigote', en:'a mustache'},
+    {ar:'largo', en:'long'},
+    {ar:'corto', en:'short'},
+    {ar:'castaño', en:'brown (hair)'},
+    {ar:'rizado', en:'curly'},
+    {ar:'lacio', en:'straight (hair)'},
+    {ar:'calvo', en:'bald'},
+  ]);
+
+  // ---- COLORS ----
+  add(db, 'Colors', [
+    {ar:'amarillo', en:'yellow'},
+    {ar:'azul', en:'blue'},
+    {ar:'rojo', en:'red'},
+    {ar:'verde', en:'green'},
+    {ar:'naranja', en:'orange'},
+    {ar:'violeta', en:'violet'},
+    {ar:'negro', en:'black'},
+    {ar:'gris', en:'grey'},
+    {ar:'rosa', en:'pink'},
+    {ar:'blanco', en:'white'},
+    {ar:'marrón', en:'brown'},
+    {ar:'morado', en:'purple'},
+  ]);
+
+  // ---- CLOTHING ----
+  add(db, 'Clothing', [
+    {ar:'la ropa', en:'clothes'},
+    {ar:'las gafas', en:'glasses'},
+    {ar:'un reloj', en:'a watch'},
+    {ar:'la corbata', en:'necktie'},
+    {ar:'la camisa', en:'shirt'},
+    {ar:'la falda', en:'skirt'},
+    {ar:'el vestido', en:'dress'},
+    {ar:'los zapatos', en:'shoes'},
+    {ar:'las sandalias', en:'sandals'},
+    {ar:'el cinturón', en:'belt'},
+    {ar:'la bolsa', en:'bag'},
+    {ar:'los guantes', en:'gloves'},
+    {ar:'la bufanda', en:'scarf'},
+    {ar:'los pantalones', en:'pants/trousers'},
+    {ar:'la chaqueta', en:'jacket'},
+    {ar:'el sombrero', en:'hat'},
+    {ar:'los calcetines', en:'socks'},
+  ]);
+
+  // ---- PROFESSIONS ----
+  add(db, 'Professions', [
+    {ar:'el médico', en:'doctor (m)'},
+    {ar:'la médica', en:'doctor (f)'},
+    {ar:'el camarero', en:'waiter'},
+    {ar:'la camarera', en:'waitress'},
+    {ar:'el secretario', en:'secretary (m)'},
+    {ar:'la secretaria', en:'secretary (f)'},
+    {ar:'el profesor', en:'teacher/professor (m)'},
+    {ar:'la profesora', en:'teacher/professor (f)'},
+    {ar:'el director', en:'director (m)'},
+    {ar:'la directora', en:'director (f)'},
+    {ar:'el/la taxista', en:'taxi driver'},
+    {ar:'el/la masajista', en:'masseur/masseuse'},
+    {ar:'el/la dentista', en:'dentist'},
+  ]);
+
+  // ---- FAMILY ----
+  add(db, 'Family', [
+    {ar:'el abuelo', en:'grandpa'},
+    {ar:'la abuela', en:'grandma'},
+    {ar:'el padre', en:'dad/father'},
+    {ar:'la madre', en:'mum/mother'},
+    {ar:'el hermano', en:'brother'},
+    {ar:'la hermana', en:'sister'},
+    {ar:'el esposo', en:'husband'},
+    {ar:'la esposa', en:'wife'},
+    {ar:'el nieto', en:'grandson'},
+    {ar:'la nieta', en:'granddaughter'},
+    {ar:'el hijo', en:'son'},
+    {ar:'la hija', en:'daughter'},
+    {ar:'el tío', en:'uncle'},
+    {ar:'la tía', en:'aunt'},
+    {ar:'el primo', en:'cousin (m)'},
+    {ar:'la prima', en:'cousin (f)'},
+  ]);
+
+  // ---- SHOPS ----
+  add(db, 'Shops', [
+    {ar:'la librería', en:'bookstore'},
+    {ar:'la tienda de ropa', en:'clothing store'},
+    {ar:'la droguería', en:'drugstore'},
+    {ar:'la farmacia', en:'pharmacy'},
+    {ar:'la papelería', en:'stationery store'},
+    {ar:'la panadería', en:'bakery'},
+    {ar:'el supermercado', en:'supermarket'},
+    {ar:'la joyería', en:'jewelry store'},
+    {ar:'la bodega', en:'wine shop'},
+    {ar:'la floristería', en:'florist'},
+    {ar:'la carnicería', en:'butcher shop'},
+    {ar:'la pescadería', en:'fishmonger'},
+    {ar:'la frutería', en:'fruit shop'},
+    {ar:'la zapatería', en:'shoe store'},
+  ]);
+
+  // ---- QUESTION WORDS ----
+  add(db, 'Question Words', [
+    {ar:'¿qué?', en:'what?'},
+    {ar:'¿por qué?', en:'why?'},
+    {ar:'¿cómo?', en:'how?'},
+    {ar:'¿cuándo?', en:'when?'},
+    {ar:'¿dónde?', en:'where?'},
+    {ar:'¿quién?', en:'who?'},
+    {ar:'¿quiénes?', en:'who? (plural)'},
+    {ar:'¿cuál?', en:'which?'},
+    {ar:'¿cuáles?', en:'which? (plural)'},
+    {ar:'¿cuánto?', en:'how much?'},
+    {ar:'¿cuántos?', en:'how many?'},
+  ]);
+
+  // ---- TIME ----
+  add(db, 'Time', [
+    {ar:'la hora', en:'the time/hour'},
+    {ar:'una hora', en:'one hour'},
+    {ar:'un minuto', en:'a minute'},
+    {ar:'un segundo', en:'a second'},
+    {ar:'hoy', en:'today'},
+    {ar:'ayer', en:'yesterday'},
+    {ar:'mañana', en:'tomorrow'},
+    {ar:'ahora', en:'now'},
+    {ar:'temprano', en:'early'},
+    {ar:'tarde', en:'late'},
+    {ar:'la semana', en:'the week'},
+    {ar:'el mes', en:'the month'},
+    {ar:'el año', en:'the year'},
+    {ar:'el día', en:'the day'},
+    {ar:'la noche', en:'the night'},
+    {ar:'la mañana', en:'the morning'},
+    {ar:'la tarde', en:'the afternoon'},
+  ]);
+
+  // ---- MONTHS ----
+  add(db, 'Months', [
+    {ar:'enero', en:'January'},
+    {ar:'febrero', en:'February'},
+    {ar:'marzo', en:'March'},
+    {ar:'abril', en:'April'},
+    {ar:'mayo', en:'May'},
+    {ar:'junio', en:'June'},
+    {ar:'julio', en:'July'},
+    {ar:'agosto', en:'August'},
+    {ar:'septiembre', en:'September'},
+    {ar:'octubre', en:'October'},
+    {ar:'noviembre', en:'November'},
+    {ar:'diciembre', en:'December'},
+  ]);
+
+  // ---- DAYS ----
+  add(db, 'Days', [
+    {ar:'lunes', en:'Monday'},
+    {ar:'martes', en:'Tuesday'},
+    {ar:'miércoles', en:'Wednesday'},
+    {ar:'jueves', en:'Thursday'},
+    {ar:'viernes', en:'Friday'},
+    {ar:'sábado', en:'Saturday'},
+    {ar:'domingo', en:'Sunday'},
+  ]);
+
+  // ---- SEASONS ----
+  add(db, 'Seasons', [
+    {ar:'la primavera', en:'spring'},
+    {ar:'el verano', en:'summer'},
+    {ar:'el otoño', en:'autumn'},
+    {ar:'el invierno', en:'winter'},
+  ]);
+
+  // ---- GREETINGS ----
+  add(db, 'Greetings', [
+    {ar:'Hola', en:'Hello'},
+    {ar:'Buenos días', en:'Good morning (until noon)'},
+    {ar:'Buenas tardes', en:'Good afternoon'},
+    {ar:'Buenas noches', en:'Good night'},
+    {ar:'Hasta luego', en:'See you later'},
+    {ar:'Hasta pronto', en:'See you soon'},
+    {ar:'Hasta mañana', en:'See you tomorrow'},
+    {ar:'Hasta la próxima', en:'Until next time'},
+    {ar:'Adiós', en:'Goodbye'},
+    {ar:'Por favor', en:'Please'},
+    {ar:'Gracias', en:'Thank you'},
+    {ar:'De nada', en:"You're welcome"},
+    {ar:'Sí', en:'Yes'},
+    {ar:'No', en:'No'},
+    {ar:'Perdón', en:'Sorry/Excuse me'},
+  ]);
+
+  // ---- PLACES & DIRECTIONS ----
+  add(db, 'Places & Directions', [
+    {ar:'un río', en:'a river'},
+    {ar:'un lago', en:'a lake'},
+    {ar:'una ciudad', en:'a city'},
+    {ar:'una montaña', en:'a mountain'},
+    {ar:'una isla', en:'an island'},
+    {ar:'el norte', en:'north'},
+    {ar:'el sur', en:'south'},
+    {ar:'el este', en:'east'},
+    {ar:'el oeste', en:'west'},
+    {ar:'cerca de', en:'near'},
+    {ar:'lejos de', en:'far from'},
+    {ar:'delante de', en:'in front of'},
+    {ar:'detrás de', en:'behind'},
+    {ar:'al lado de', en:'next to'},
+    {ar:'entre', en:'between'},
+    {ar:'a la derecha', en:'on the right'},
+    {ar:'a la izquierda', en:'on the left'},
+    {ar:'en', en:'in/on'},
+  ]);
+
+  // ---- NATIONALITIES ----
+  add(db, 'Nationalities', [
+    {ar:'holandés', en:'Dutch (m)'},
+    {ar:'holandesa', en:'Dutch (f)'},
+    {ar:'colombiano', en:'Colombian (m)'},
+    {ar:'colombiana', en:'Colombian (f)'},
+    {ar:'italiano', en:'Italian (m)'},
+    {ar:'italiana', en:'Italian (f)'},
+    {ar:'estadounidense', en:'American'},
+    {ar:'brasileño', en:'Brazilian (m)'},
+    {ar:'brasileña', en:'Brazilian (f)'},
+    {ar:'portugués', en:'Portuguese (m)'},
+    {ar:'portuguesa', en:'Portuguese (f)'},
+    {ar:'chino', en:'Chinese (m)'},
+    {ar:'china', en:'Chinese (f)'},
+    {ar:'argentino', en:'Argentinian (m)'},
+    {ar:'argentina', en:'Argentinian (f)'},
+    {ar:'chileno', en:'Chilean (m)'},
+    {ar:'chilena', en:'Chilean (f)'},
+  ]);
+
+  // ---- POSSESSIVES ----
+  add(db, 'Possessives', [
+    {ar:'mi', en:'my (sg)'},
+    {ar:'mis', en:'my (pl)'},
+    {ar:'tu', en:'your (sg)'},
+    {ar:'tus', en:'your (pl)'},
+    {ar:'su', en:'his/her/your formal (sg)'},
+    {ar:'sus', en:'his/her/your formal (pl)'},
+    {ar:'nuestro', en:'our (m sg)'},
+    {ar:'nuestra', en:'our (f sg)'},
+    {ar:'nuestros', en:'our (m pl)'},
+    {ar:'nuestras', en:'our (f pl)'},
+    {ar:'vuestro', en:'your all (m sg)'},
+    {ar:'vuestra', en:'your all (f sg)'},
+  ]);
+
+  // ---- COGNATES (100 Words You Already Know) ----
+  add(db, 'Easy Cognates', [
+    {ar:'actor', en:'actor'},
+    {ar:'color', en:'color'},
+    {ar:'director', en:'director'},
+    {ar:'error', en:'error'},
+    {ar:'animal', en:'animal'},
+    {ar:'capital', en:'capital'},
+    {ar:'central', en:'central'},
+    {ar:'final', en:'final'},
+    {ar:'general', en:'general'},
+    {ar:'ideal', en:'ideal'},
+    {ar:'natural', en:'natural'},
+    {ar:'normal', en:'normal'},
+    {ar:'original', en:'original'},
+    {ar:'personal', en:'personal'},
+    {ar:'social', en:'social'},
+    {ar:'total', en:'total'},
+    {ar:'flexible', en:'flexible'},
+    {ar:'invisible', en:'invisible'},
+    {ar:'terrible', en:'terrible'},
+    {ar:'acción', en:'action'},
+    {ar:'admiración', en:'admiration'},
+    {ar:'atención', en:'attention'},
+    {ar:'condición', en:'condition'},
+    {ar:'construcción', en:'construction'},
+    {ar:'aniversario', en:'anniversary'},
+    {ar:'comentario', en:'commentary'},
+    {ar:'diario', en:'diary/daily'},
+    {ar:'vocabulario', en:'vocabulary'},
+    {ar:'artístico', en:'artistic'},
+    {ar:'auténtico', en:'authentic'},
+    {ar:'automático', en:'automatic'},
+    {ar:'básico', en:'basic'},
+    {ar:'clásico', en:'classic'},
+    {ar:'económico', en:'economic'},
+    {ar:'fantástico', en:'fantastic'},
+    {ar:'mágico', en:'magical'},
+    {ar:'romántico', en:'romantic'},
+    {ar:'curioso', en:'curious'},
+    {ar:'delicioso', en:'delicious'},
+    {ar:'misterioso', en:'mysterious'},
+    {ar:'religioso', en:'religious'},
+    {ar:'correcto', en:'correct'},
+    {ar:'exacto', en:'exact'},
+    {ar:'perfecto', en:'perfect'},
+    {ar:'producto', en:'product'},
+  ]);
+
+  // ---- VERBS (with conjugations, grouped by verb infinitive) ----
+  add(db, 'Verbs', [
+    // bailar (regular -ar)
+    {ar:'bailo', en:'I dance', verb:'bailar', verbEn:'to dance'},
+    {ar:'bailas', en:'you dance', verb:'bailar', verbEn:'to dance'},
+    {ar:'baila', en:'he/she dances', verb:'bailar', verbEn:'to dance'},
+    {ar:'bailamos', en:'we dance', verb:'bailar', verbEn:'to dance'},
+    {ar:'bailáis', en:'you all dance', verb:'bailar', verbEn:'to dance'},
+    {ar:'bailan', en:'they dance', verb:'bailar', verbEn:'to dance'},
+    // beber (regular -er)
+    {ar:'bebo', en:'I drink', verb:'beber', verbEn:'to drink'},
+    {ar:'bebes', en:'you drink', verb:'beber', verbEn:'to drink'},
+    {ar:'bebe', en:'he/she drinks', verb:'beber', verbEn:'to drink'},
+    {ar:'bebemos', en:'we drink', verb:'beber', verbEn:'to drink'},
+    {ar:'bebéis', en:'you all drink', verb:'beber', verbEn:'to drink'},
+    {ar:'beben', en:'they drink', verb:'beber', verbEn:'to drink'},
+    // vivir (regular -ir)
+    {ar:'vivo', en:'I live', verb:'vivir', verbEn:'to live'},
+    {ar:'vives', en:'you live', verb:'vivir', verbEn:'to live'},
+    {ar:'vive', en:'he/she lives', verb:'vivir', verbEn:'to live'},
+    {ar:'vivimos', en:'we live', verb:'vivir', verbEn:'to live'},
+    {ar:'vivís', en:'you all live', verb:'vivir', verbEn:'to live'},
+    {ar:'viven', en:'they live', verb:'vivir', verbEn:'to live'},
+    // ser
+    {ar:'soy', en:'I am', verb:'ser', verbEn:'to be (permanent)'},
+    {ar:'eres', en:'you are', verb:'ser', verbEn:'to be (permanent)'},
+    {ar:'es', en:'he/she is', verb:'ser', verbEn:'to be (permanent)'},
+    {ar:'somos', en:'we are', verb:'ser', verbEn:'to be (permanent)'},
+    {ar:'sois', en:'you all are', verb:'ser', verbEn:'to be (permanent)'},
+    {ar:'son', en:'they are', verb:'ser', verbEn:'to be (permanent)'},
+    // estar
+    {ar:'estoy', en:'I am (state/location)', verb:'estar', verbEn:'to be (state/location)'},
+    {ar:'estás', en:'you are (state/location)', verb:'estar', verbEn:'to be (state/location)'},
+    {ar:'está', en:'he/she is (state/location)', verb:'estar', verbEn:'to be (state/location)'},
+    {ar:'estamos', en:'we are (state/location)', verb:'estar', verbEn:'to be (state/location)'},
+    {ar:'estáis', en:'you all are (state/location)', verb:'estar', verbEn:'to be (state/location)'},
+    {ar:'están', en:'they are (state/location)', verb:'estar', verbEn:'to be (state/location)'},
+    // tener
+    {ar:'tengo', en:'I have', verb:'tener', verbEn:'to have'},
+    {ar:'tienes', en:'you have', verb:'tener', verbEn:'to have'},
+    {ar:'tiene', en:'he/she has', verb:'tener', verbEn:'to have'},
+    {ar:'tenemos', en:'we have', verb:'tener', verbEn:'to have'},
+    {ar:'tenéis', en:'you all have', verb:'tener', verbEn:'to have'},
+    {ar:'tienen', en:'they have', verb:'tener', verbEn:'to have'},
+    // ir
+    {ar:'voy', en:'I go', verb:'ir', verbEn:'to go'},
+    {ar:'vas', en:'you go', verb:'ir', verbEn:'to go'},
+    {ar:'va', en:'he/she goes', verb:'ir', verbEn:'to go'},
+    {ar:'vamos', en:'we go', verb:'ir', verbEn:'to go'},
+    {ar:'vais', en:'you all go', verb:'ir', verbEn:'to go'},
+    {ar:'van', en:'they go', verb:'ir', verbEn:'to go'},
+    // gustar (special)
+    {ar:'me gusta', en:'I like (it)', verb:'gustar', verbEn:'to like (sg)'},
+    {ar:'me gustan', en:'I like (them)', verb:'gustar', verbEn:'to like (pl)'},
+    {ar:'te gusta', en:'you like (it)', verb:'gustar', verbEn:'to like'},
+    {ar:'te gustan', en:'you like (them)', verb:'gustar', verbEn:'to like'},
+    {ar:'le gusta', en:'he/she likes (it)', verb:'gustar', verbEn:'to like'},
+    {ar:'le gustan', en:'he/she likes (them)', verb:'gustar', verbEn:'to like'},
+    {ar:'nos gusta', en:'we like (it)', verb:'gustar', verbEn:'to like'},
+    {ar:'nos gustan', en:'we like (them)', verb:'gustar', verbEn:'to like'},
+    {ar:'os gusta', en:'you all like (it)', verb:'gustar', verbEn:'to like'},
+    {ar:'os gustan', en:'you all like (them)', verb:'gustar', verbEn:'to like'},
+    {ar:'les gusta', en:'they like (it)', verb:'gustar', verbEn:'to like'},
+    {ar:'les gustan', en:'they like (them)', verb:'gustar', verbEn:'to like'},
+    // hay
+    {ar:'hay', en:'there is / there are', verb:'haber', verbEn:'there is/are'},
+  ]);
+
+  saveDB(db);
+  localStorage.setItem(VOCAB_VERSION_KEY, CURRENT_VOCAB_VERSION);
+  return db;
+}
+
+
+function add(db, cat, items) {
+  if (!db.categories[cat]) db.categories[cat] = [];
+  const existing = new Set(db.categories[cat].map(i => norm(i.ar)));
+  items.forEach(item => {
+    if (!existing.has(norm(item.ar))) {
+      db.categories[cat].push(item);
+      existing.add(norm(item.ar));
+    }
+  });
+}
+
+function norm(s) { return s.toLowerCase().replace(/\s+/g,''); }
+
+// ============================================================
+// STATE
+// ============================================================
+let db = initDB();
+let srs = loadSRS();
+let meta = loadMeta();
+let currentTab = 'browse';
+
+// SRS state
+let srsDueQueue = [];
+let srsCurrentIndex = 0;
+let srsFlipped = false;
+let srsSessionDone = 0;
+let srsSessionTotal = 0;
+let srsUndoStack = [];
+let srsUnlimited = false;
+let srsCategory = 'All'; // category filter for review
+let reviewDirection = localStorage.getItem('espanol_review_direction') || 'es2en'; // 'es2en' or 'en2es'
+
+// ============================================================
+// SRS ENGINE — Anki-style SM-2
+// ============================================================
+// Card states: 'new' | 'learning' | 'review'
+// Learning steps: show again after 1 min, then 10 min, then graduate to review
+// Review: SM-2 intervals, ease factor, lapses tracked
+// Daily limit: 50 NEW cards per day (reviews are always shown regardless)
+// ============================================================
+
+const DAILY_NEW_LIMIT = 50;
+const DAILY_REVIEW_CAP = 50; // max cards shown per session before "Continue" prompt
+// Learning steps in days (fractional ok): 0 = same day
+const LEARN_STEPS = [1, 6]; // first review after 1 day, then 6 days = Anki default
+
+function srsKey(item) { return norm(item.ar); }
+
+function todayStr() { return new Date().toISOString().slice(0,10); }
+
+function getSRSCard(item) {
+  const k = srsKey(item);
+  if (!srs[k]) srs[k] = {
+    state: 'new',       // new | learning | review
+    interval: 0,        // days until next review
+    easeFactor: 2.5,    // multiplier (min 1.3)
+    dueDate: todayStr(),
+    step: 0,            // learning step index
+    reps: 0,            // successful reviews (graduated)
+    lapses: 0,          // times forgotten after graduation
+    totalReviews: 0,
+    newSeenDate: null,  // date this card was first introduced
+  };
+  return srs[k];
+}
+
+// rating: 0=Again, 1=Hard, 2=Good, 3=Easy
+function applyRating(item, rating) {
+  const card = getSRSCard(item);
+  card.totalReviews++;
+
+  const today = todayStr();
+  const setDue = (days) => {
+    const d = new Date();
+    d.setDate(d.getDate() + Math.max(1, Math.round(days)));
+    card.dueDate = d.toISOString().slice(0,10);
+    card.interval = Math.max(1, Math.round(days));
+  };
+
+  if (card.state === 'new' || card.state === 'learning') {
+    if (rating === 0) {
+      // Again — restart learning
+      card.step = 0;
+      card.state = 'learning';
+      card.dueDate = today; // show again today
+      card.interval = 0;
+    } else if (rating === 3) {
+      // Easy — immediately graduate
+      card.state = 'review';
+      card.reps = 1;
+      setDue(4); // jump to 4 days
+    } else {
+      // Hard or Good — advance step
+      card.step = Math.min(card.step + 1, LEARN_STEPS.length - 1);
+      if (card.step >= LEARN_STEPS.length - 1 && rating === 2) {
+        // Graduated after completing all steps
+        card.state = 'review';
+        card.reps = 1;
+        setDue(LEARN_STEPS[LEARN_STEPS.length - 1]);
+      } else {
+        card.state = 'learning';
+        setDue(LEARN_STEPS[card.step]);
+      }
+    }
+    if (!card.newSeenDate) card.newSeenDate = today;
+
+  } else {
+    // Review card — SM-2
+    if (rating === 0) {
+      // Again — lapse, back to learning
+      card.lapses++;
+      card.state = 'learning';
+      card.step = 0;
+      card.dueDate = today;
+      card.interval = 0;
+      card.easeFactor = Math.max(1.3, card.easeFactor - 0.2);
+    } else {
+      // Hard / Good / Easy
+      const efDelta = rating === 1 ? -0.15 : rating === 2 ? 0 : 0.15;
+      card.easeFactor = Math.max(1.3, card.easeFactor + efDelta);
+
+      let newInterval;
+      if (card.reps === 1) {
+        newInterval = rating === 1 ? 4 : rating === 2 ? 6 : 8; // second review
+      } else {
+        const base = card.interval * card.easeFactor;
+        newInterval = rating === 1 ? card.interval * 1.2 : base;
+        if (rating === 3) newInterval = base * 1.3; // Easy bonus
+      }
+      // Add small random fuzz (±5%) to prevent cards clumping
+      newInterval *= (0.95 + Math.random() * 0.1);
+      setDue(newInterval);
+      card.reps++;
+    }
+  }
+
+  srs[srsKey(item)] = card;
+  saveSRS(srs);
+}
+
+function getNewSeenTodayCount() {
+  const today = todayStr();
+  return Object.values(srs).filter(c => c.newSeenDate === today).length;
+}
+
+function getDuePool(category = 'All') {
+  const today = todayStr();
+  let all = Object.values(db.categories).flat();
+  if (category !== 'All') {
+    all = (db.categories[category] || []);
+  }
+  const newSeenToday = getNewSeenTodayCount();
+
+  const reviews = [];
+  const newCards = [];
+
+  all.forEach(item => {
+    const k = srsKey(item);
+    if (!srs[k]) {
+      newCards.push(item);
+    } else {
+      const card = srs[k];
+      if (card.dueDate <= today) {
+        if (card.state === 'new' || (card.state === 'learning' && card.reps === 0)) {
+          newCards.push(item);
+        } else {
+          reviews.push(item);
+        }
+      }
+    }
+  });
+
+  const newAllowed = Math.max(0, DAILY_NEW_LIMIT - newSeenToday);
+  const limitedNew = newCards.slice(0, newAllowed);
+  return { reviews, newCards, limitedNew };
+}
+
+function getDueItems(unlimited = false, category = 'All') {
+  const pool = getDuePool(category);
+  if (unlimited) {
+    return [...pool.reviews, ...pool.newCards];
+  }
+  // Cap at DAILY_REVIEW_CAP, prioritizing reviews over new cards
+  return [...pool.reviews, ...pool.limitedNew].slice(0, DAILY_REVIEW_CAP);
+}
+
+function getTotalDueCount(category = 'All') {
+  const pool = getDuePool(category);
+  return pool.reviews.length + pool.limitedNew.length;
+}
+
+function getReviewsBeyondCapCount(category = 'All') {
+  return Math.max(0, getTotalDueCount(category) - DAILY_REVIEW_CAP);
+}
+
+function getMasteredCount() {
+  return Object.values(srs).filter(c => c.state === 'review' && c.interval >= 21).length;
+}
+
+function getWeakItems() {
+  const all = Object.values(db.categories).flat();
+  // Dedupe by srsKey so duplicate vocab entries (same Arabic) only show once
+  const seen = new Set();
+  const unique = [];
+  for (const item of all) {
+    const k = srsKey(item);
+    if (seen.has(k)) continue;
+    if (srs[k] && srs[k].lapses > 0) {
+      seen.add(k);
+      unique.push(item);
+    }
+  }
+  return unique
+    .sort((a,b) => (srs[srsKey(b)].lapses||0) - (srs[srsKey(a)].lapses||0))
+    .slice(0, 8);
+}
+
+function updateStreak() {
+  const today = todayStr();
+  if (meta.lastStudyDate === today) return;
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate()-1);
+  const yStr = yesterday.toISOString().slice(0,10);
+  if (meta.lastStudyDate === yStr) {
+    meta.streak = (meta.streak||0) + 1;
+  } else {
+    meta.streak = 1;
+  }
+  meta.lastStudyDate = today;
+  saveMeta(meta);
+}
+
+function updateNavBadge() {
+  const due = getDueItems().length;
+  const badge = document.getElementById('navDueBadge');
+  if (due > 0) {
+    badge.textContent = due;
+    badge.style.display = 'inline';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function showTab(tab) {
+  currentTab = tab;
+  ['browse','review','upload'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('nav button').forEach((b,i) => {
+    b.classList.toggle('active', ['browse','review','upload'][i]===tab);
+  });
+  if (tab==='browse') renderBrowse();
+  if (tab==='review') initReview();
+}
+
+// ============================================================
+// REVIEW (SRS)
+// ============================================================
+function initReview(unlimited = false) {
+  srsUnlimited = unlimited;
+  srsDueQueue = getDueItems(unlimited, srsCategory).sort(()=>Math.random()-0.5);
+  srsCurrentIndex = 0;
+  srsSessionDone = 0;
+  srsSessionTotal = srsDueQueue.length;
+  srsUndoStack = [];
+  renderSRSCategorySelector();
+  renderSRSStats();
+  renderSRSCard();
+  renderWeakWords();
+  updateDirectionButtons();
+}
+
+function renderSRSCategorySelector() {
+  const sel = document.getElementById('reviewCatSelect');
+  if (!sel) return;
+  const cats = ['All', ...Object.keys(db.categories)];
+  sel.innerHTML = cats.map(c => {
+    const due = getDueItems(false, c).length;
+    const label = c === 'All' ? `All categories` : `${c}`;
+    const badge = due > 0 ? ` <span style="opacity:0.6;font-size:0.65rem">(${due})</span>` : '';
+    return `<button class="deck-btn ${c === srsCategory ? 'selected' : ''}" onclick="selectReviewCategory('${c.replace(/'/g, "\\'")}')">${label}${badge}</button>`;
+  }).join('');
+}
+
+function selectReviewCategory(cat) {
+  srsCategory = cat;
+  initReview(false);
+}
+
+function setReviewDirection(dir) {
+  if (dir !== 'es2en' && dir !== 'en2es') return;
+  reviewDirection = dir;
+  localStorage.setItem('espanol_review_direction', dir);
+  updateDirectionButtons();
+  renderSRSCard();
+}
+
+function updateDirectionButtons() {
+  const a = document.getElementById('dirBtnEs2En');
+  const e = document.getElementById('dirBtnEn2Es');
+  if (a) a.classList.toggle('selected', reviewDirection === 'es2en');
+  if (e) e.classList.toggle('selected', reviewDirection === 'en2es');
+}
+
+function renderSRSStats() {
+  const sessionDue = getDueItems(false, srsCategory).length;
+  const totalDue = getTotalDueCount(srsCategory);
+  document.getElementById('srsDueCount').textContent = sessionDue;
+  const labelEl = document.getElementById('srsDueLabel');
+  const extraEl = document.getElementById('srsDueExtra');
+  if (labelEl && extraEl) {
+    if (totalDue > sessionDue) {
+      labelEl.textContent = "Today's batch";
+      extraEl.textContent = `${totalDue - sessionDue} more available`;
+    } else {
+      labelEl.textContent = 'Due today';
+      extraEl.textContent = '';
+    }
+  }
+  document.getElementById('srsStreak').textContent = meta.streak || 0;
+  document.getElementById('srsMastered').textContent = getMasteredCount();
+  document.getElementById('srsNewToday').textContent = getNewSeenTodayCount();
+  updateNavBadge();
+}
+
+function renderSRSCard() {
+  const area = document.getElementById('srsCardArea');
+
+  if (!srsDueQueue.length) {
+    const pool = srsCategory === 'All' ? Object.values(db.categories).flat() : (db.categories[srsCategory] || []);
+    const newRemaining = pool.filter(i => !srs[srsKey(i)]).length;
+    const newSeenToday = getNewSeenTodayCount();
+    const totalStillDue = getTotalDueCount(srsCategory);
+    const catLabel = srsCategory === 'All' ? '' : ` in <strong>${srsCategory}</strong>`;
+    area.innerHTML = `
+      <div class="srs-empty">
+        <div class="srs-empty-icon">✓</div>
+        <div class="srs-empty-title">All caught up${srsCategory !== 'All' ? ' — ' + srsCategory : ' for today'}!</div>
+        <div class="srs-empty-sub">No cards due right now${catLabel}.<br>
+        ${newSeenToday > 0 ? `<span style="color:var(--gold);font-size:0.8rem;margin-top:0.5rem;display:block">${newSeenToday} new cards introduced today</span>` : ''}
+        ${newRemaining > 0 ? `<span style="color:var(--mist);font-size:0.75rem;display:block;margin-top:0.3rem">${newRemaining} unseen cards remaining</span>` : ''}
+        </div>
+        ${totalStillDue > 0 ? `<button class="ctrl-btn" style="margin-top:1rem" onclick="initReview(false)">Continue (next batch of ${DAILY_REVIEW_CAP})</button>` : ''}
+        ${newRemaining > 0 && totalStillDue === 0 ? `<button class="ctrl-btn ghost" style="margin-top:1rem" onclick="initReview(true)">Continue with more new cards (+${Math.min(newRemaining,DAILY_REVIEW_CAP)})</button>` : ''}
+      </div>`;
+    return;
+  }
+
+  if (srsCurrentIndex >= srsDueQueue.length) {
+    const remaining = getDueItems(false, srsCategory).length; // in current capped batch
+    const totalStillDue = getTotalDueCount(srsCategory);
+    const pool = srsCategory === 'All' ? Object.values(db.categories).flat() : (db.categories[srsCategory] || []);
+    const newRemaining = pool.filter(i => !srs[srsKey(i)]).length;
+    area.innerHTML = `
+      <div class="srs-empty">
+        <div class="srs-empty-icon">🎉</div>
+        <div class="srs-empty-title">Session complete!</div>
+        <div class="srs-empty-sub">You reviewed <strong>${srsSessionDone}</strong> cards.
+        ${totalStillDue > 0 ? `<br><span style="color:var(--mist);font-size:0.75rem">${totalStillDue} more cards still due</span>` : '<br><span style="color:var(--moss)">All due cards done! 🌿</span>'}
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;margin-top:1rem">
+          ${totalStillDue > 0 ? `<button class="ctrl-btn" onclick="initReview(false)">Continue (next batch, up to ${DAILY_REVIEW_CAP})</button>` : ''}
+          ${totalStillDue > DAILY_REVIEW_CAP ? `<button class="ctrl-btn ghost" onclick="initReview(true)">Do all (${totalStillDue})</button>` : ''}
+          ${totalStillDue === 0 && newRemaining > 0 ? `<button class="ctrl-btn ghost" onclick="initReview(true)">Keep going — more new cards (+${Math.min(newRemaining,DAILY_REVIEW_CAP)})</button>` : ''}
+        </div>
+      </div>`;
+    renderSRSStats();
+    renderWeakWords();
+    return;
+  }
+
+  const item = srsDueQueue[srsCurrentIndex];
+  const card = getSRSCard(item);
+  const progress = (srsCurrentIndex / srsDueQueue.length * 100);
+
+  // Compute interval previews for buttons
+  function previewInterval(rating) {
+    const c = {...card};
+    if (c.state === 'new' || c.state === 'learning') {
+      if (rating === 0) return 'today';
+      if (rating === 3) return '4d';
+      const nextStep = Math.min(c.step + 1, LEARN_STEPS.length - 1);
+      return LEARN_STEPS[nextStep] + 'd';
+    } else {
+      if (rating === 0) return 'today';
+      if (rating === 1) return c.reps === 1 ? '4d' : Math.round(c.interval * 1.2) + 'd';
+      if (rating === 2) return c.reps === 1 ? '6d' : Math.round(c.interval * c.easeFactor) + 'd';
+      if (rating === 3) return c.reps === 1 ? '8d' : Math.round(c.interval * c.easeFactor * 1.3) + 'd';
+    }
+  }
+
+  const stateBadge = card.state === 'new'
+    ? `<span style="background:rgba(220,123,64,0.15);color:var(--rust);font-size:0.6rem;padding:0.1rem 0.4rem;border-radius:8px;border:1px solid var(--rust)">new</span>`
+    : card.state === 'learning'
+    ? `<span style="background:rgba(220,123,64,0.1);color:var(--gold);font-size:0.6rem;padding:0.1rem 0.4rem;border-radius:8px;border:1px solid var(--gold)">learning</span>`
+    : `<span style="background:rgba(31,62,48,0.1);color:var(--moss);font-size:0.6rem;padding:0.1rem 0.4rem;border-radius:8px;border:1px solid var(--moss)">review · ${card.interval}d</span>`;
+
+  area.innerHTML = `
+    <div style="width:100%;max-width:520px">
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${progress}%"></div></div>
+      <div style="font-size:0.68rem;color:var(--mist);text-align:right;margin-top:0.3rem">${srsCurrentIndex+1} / ${srsDueQueue.length}</div>
+    </div>
+    <div class="card-wrapper" onclick="srsFlipCard()" id="srsCardWrapper">
+      <div class="card-inner" id="srsCardInner">
+        ${reviewDirection === 'es2en' ? `
+        <div class="card-face card-front">
+          <div class="card-label">Spanish — tap to reveal</div>
+          <div class="card-arabic">${item.ar}</div>
+          <div style="margin-top:0.75rem">${stateBadge}</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-label">How well did you know it?</div>
+          <div class="card-english">${item.en}</div>
+          <div class="card-arabic" style="font-size:1.2rem;margin-top:0.4rem">${item.ar}</div>
+        </div>
+        ` : `
+        <div class="card-face card-front">
+          <div class="card-label">English — tap to reveal</div>
+          <div class="card-english">${item.en}</div>
+          <div style="margin-top:0.75rem">${stateBadge}</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-label">How well did you know it?</div>
+          <div class="card-arabic">${item.ar}</div>
+          <div class="card-english" style="font-size:0.95rem;margin-top:0.4rem">${item.en}</div>
+        </div>
+        `}
+      </div>
+    </div>
+    <div class="rating-btns" id="srsRatingBtns" style="display:none">
+      <button class="rate-btn rate-again" onclick="rateSRS(0)">Again <span style="opacity:0.45;font-size:0.6rem">[Q]</span><br><span style="font-size:0.6rem;opacity:0.7">${previewInterval(0)}</span></button>
+      <button class="rate-btn rate-hard" onclick="rateSRS(1)">Hard <span style="opacity:0.45;font-size:0.6rem">[W]</span><br><span style="font-size:0.6rem;opacity:0.7">${previewInterval(1)}</span></button>
+      <button class="rate-btn rate-good" onclick="rateSRS(2)">Good <span style="opacity:0.45;font-size:0.6rem">[O]</span><br><span style="font-size:0.6rem;opacity:0.7">${previewInterval(2)}</span></button>
+      <button class="rate-btn rate-easy" onclick="rateSRS(3)">Easy <span style="opacity:0.45;font-size:0.6rem">[P]</span><br><span style="font-size:0.6rem;opacity:0.7">${previewInterval(3)}</span></button>
+    </div>
+    <div id="srsFlipHint" style="font-size:0.68rem;color:var(--mist)">tap card to reveal — or press <kbd style="font-family:'Manrope',sans-serif;background:var(--papyrus);border:1px solid rgba(0,0,0,0.15);border-radius:3px;padding:0.1rem 0.35rem;font-size:0.65rem">space</kbd> &nbsp;·&nbsp; <kbd style="font-family:'Manrope',sans-serif;background:var(--papyrus);border:1px solid rgba(0,0,0,0.15);border-radius:3px;padding:0.1rem 0.35rem;font-size:0.65rem">Z</kbd> to undo</div>
+    <button class="ctrl-btn ghost" style="font-size:0.65rem;padding:0.35rem 0.85rem;opacity:0.7;margin-top:0.5rem" onclick="deleteCurrentSRSCard()" title="Permanently remove this card from your vocab">🗑 Delete this card</button>
+  `;
+}
+
+function srsFlipCard() {
+  const inner = document.getElementById('srsCardInner');
+  if (!inner) return;
+  inner.classList.add('flipped');
+  document.getElementById('srsRatingBtns').style.display = 'flex';
+  document.getElementById('srsFlipHint').style.display = 'none';
+  updateStreak();
+}
+
+function rateSRS(rating) {
+  const item = srsDueQueue[srsCurrentIndex];
+
+  // Save snapshot for undo (deep copy the card state before applying rating)
+  const cardKey = srsKey(item);
+  const cardBefore = JSON.parse(JSON.stringify(srs[cardKey] || null));
+  srsUndoStack.push({
+    item,
+    cardBefore,
+    queueLength: srsDueQueue.length,
+    sessionDone: srsSessionDone,
+    rating,
+  });
+  // Keep undo stack small
+  if (srsUndoStack.length > 10) srsUndoStack.shift();
+
+  applyRating(item, rating);
+  srsSessionDone++;
+
+  if (rating === 0) {
+    srsDueQueue.push(item);
+  }
+
+  srsCurrentIndex++;
+  renderSRSStats();
+  renderSRSCard();
+  renderWeakWords();
+}
+
+function undoSRS() {
+  if (!srsUndoStack.length) { toast('Nothing to undo'); return; }
+
+  const snap = srsUndoStack.pop();
+
+  // Restore card state
+  if (snap.cardBefore) {
+    srs[srsKey(snap.item)] = snap.cardBefore;
+  } else {
+    delete srs[srsKey(snap.item)];
+  }
+  saveSRS(srs);
+
+  // Restore queue position
+  if (snap.rating === 0) srsDueQueue.pop(); // remove the re-queued "again" copy
+  srsCurrentIndex--;
+  srsSessionDone = snap.sessionDone;
+
+  renderSRSStats();
+  renderSRSCard();
+  renderWeakWords();
+  toast('↩ Undone');
+}
+
+function renderWeakWords() {
+  const weak = getWeakItems();
+  const section = document.getElementById('srsWeakSection');
+  const list = document.getElementById('srsWeakList');
+  if (!weak.length) { section.style.display = 'none'; return; }
+  section.style.display = 'flex';
+  list.innerHTML = `<div class="weak-list-title">⚠ Trouble words</div>` +
+    weak.map(item => {
+      const c = srs[srsKey(item)];
+      return `<div class="weak-row">
+        <span class="weak-ar">${item.ar}</span>
+        <span class="weak-en">${item.en}</span>
+        <span class="weak-badge">${c.lapses} ✗</span>
+      </div>`;
+    }).join('');
+}
+
+// ============================================================
+// EXPORT / IMPORT
+// ============================================================
+function exportData() {
+  const payload = {
+    version: 2,
+    exportDate: new Date().toISOString(),
+    vocab: db,
+    srsProgress: srs,
+    meta: meta,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'espanol_backup_' + todayStr() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup downloaded!');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const payload = JSON.parse(e.target.result);
+      let vocabAdded = 0, srsImported = 0;
+
+      // merge vocab
+      if (payload.vocab && payload.vocab.categories) {
+        Object.entries(payload.vocab.categories).forEach(([cat, items]) => {
+          const before = (db.categories[cat]||[]).length;
+          add(db, cat, items);
+          vocabAdded += (db.categories[cat].length - before);
+        });
+        saveDB(db);
+      }
+
+      // merge SRS (imported progress wins if more reviews)
+      if (payload.srsProgress) {
+        Object.entries(payload.srsProgress).forEach(([k, v]) => {
+          if (!srs[k] || (v.totalReviews||0) > (srs[k].totalReviews||0)) {
+            srs[k] = v;
+            srsImported++;
+          }
+        });
+        saveSRS(srs);
+      }
+
+      // merge meta (keep higher streak)
+      if (payload.meta) {
+        meta.streak = Math.max(meta.streak||0, payload.meta.streak||0);
+        if (!meta.lastStudyDate || payload.meta.lastStudyDate > meta.lastStudyDate) {
+          meta.lastStudyDate = payload.meta.lastStudyDate;
+        }
+        saveMeta(meta);
+      }
+
+      const res = document.getElementById('importResult');
+      res.style.display = 'block';
+      res.innerHTML = `<strong>✓ Import successful!</strong> ${vocabAdded} new vocab items, ${srsImported} SRS records merged.`;
+      updateNavBadge();
+      toast('Import done!');
+    } catch(err) {
+      const res = document.getElementById('importResult');
+      res.style.display = 'block';
+      res.textContent = '✗ Could not read file. Make sure it\'s a valid espanol_backup.json';
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ============================================================
+// BROWSE
+// ============================================================
+function renderBrowse() {
+  const grid = document.getElementById('categoryGrid');
+  grid.innerHTML = '';
+  let totalW=0, totalV=0, totalP=0;
+
+  Object.entries(db.categories).forEach(([cat, items]) => {
+    const card = document.createElement('div');
+    card.className = 'category-card';
+
+    const colorMap = {
+      'Verbs':'#B84A2C','Numbers':'#C8952A','Greetings':'#1A3A4A',
+      'Colors':'#4A6741','Family':'#7A4A1A','Professions':'#2A4A6A',
+    };
+    const color = colorMap[cat] || '#5A5A4A';
+
+    // Check if this category has verbs with conjugation groups
+    const hasVerbGroups = items.some(i => i.verb);
+    let inner;
+    if (hasVerbGroups) {
+      // Group conjugations by verb infinitive
+      const groups = {};
+      items.forEach((i, idx) => {
+        const v = i.verb || '(other)';
+        if (!groups[v]) groups[v] = { items: [], verbEn: i.verbEn || '' };
+        groups[v].items.push({ ...i, _idx: idx });
+      });
+      inner = Object.entries(groups).map(([verb, g]) => `
+        <div class="verb-group">
+          <div class="verb-group-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="verb-infinitive">${verb}</span>
+            <span class="verb-english">${g.verbEn}</span>
+            <span class="verb-toggle">▾</span>
+          </div>
+          <div class="verb-conjugations">
+            ${g.items.map(i => `<div class="vocab-row">
+              <span class="vocab-arabic">${i.ar}</span>
+              <span class="vocab-english">${i.en}</span>
+              <button class="vocab-delete" onclick="event.stopPropagation(); deleteVocabAt('${cat.replace(/'/g, "\\'")}', ${i._idx})" title="Remove this conjugation">×</button>
+            </div>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    } else {
+      inner = items.map((i, idx) => `<div class="vocab-row">
+        <span class="vocab-arabic">${i.ar}</span>
+        <span class="vocab-english">${i.en}</span>
+        <button class="vocab-delete" onclick="event.stopPropagation(); deleteVocabAt('${cat.replace(/'/g, "\\'")}', ${idx})" title="Remove this word">×</button>
+      </div>`).join('');
+    }
+
+    card.innerHTML = `
+      <div class="cat-header" style="border-left-color:${color}" onclick="toggleCat(this)">
+        <span class="cat-title">${cat}</span>
+        <span class="cat-count">${items.length}</span>
+      </div>
+      <div class="cat-items">
+        ${inner}
+      </div>`;
+    grid.appendChild(card);
+
+    if (cat==='Verbs') totalV+=items.length;
+    else if (['Greetings','Question Words'].includes(cat)) totalP+=items.length;
+    else totalW+=items.length;
+  });
+
+  document.getElementById('totalWords').textContent = totalW;
+  document.getElementById('totalVerbs').textContent = totalV;
+  document.getElementById('totalPhrases').textContent = totalP;
+}
+
+function toggleCat(header) {
+  const items = header.nextElementSibling;
+  items.classList.toggle('open');
+}
+
+// ============================================================
+// UPLOAD / PARSE
+// ============================================================
+function processUpload() {
+  const text = document.getElementById('pasteInput').value.trim();
+  const cat = document.getElementById('uploadCat').value.trim() || 'My Lessons';
+
+  if (!text) { toast('Nothing to parse'); return; }
+
+  const lines = text.split('\n').map(l=>l.trim()).filter(l=>l.length > 1);
+  const parsed = [];
+  const patterns = [
+    /^(.+?)\s*[=→\-–—:]\s*(.+)$/,
+    /^(.+?)\s+\/\s+(.+)$/,
+  ];
+
+  lines.forEach(line => {
+    // skip pure headers/decorative lines
+    if (/^[_\-=*#]+$/.test(line)) return;
+    if (line.startsWith('//') || line.startsWith('#')) return;
+
+    for (const pat of patterns) {
+      const m = line.match(pat);
+      if (m) {
+        const a = m[1].trim(), b = m[2].trim();
+        if (a.length>0 && b.length>0 && a.length<80 && b.length<120) {
+          // guess which side is Arabic (contains Arabic chars or common transliteration markers)
+          // For Spanish: detect if 'a' has Spanish-specific characters (ñ, accents) or if 'b' looks like English
+          const hasSpanishChars = /[\u00C0-\u017F\u00BF\u00A1]/.test(a);
+          const aHasSpanishWord = /\b(el|la|los|las|un|una|de|que|y|es|en|por|para|con|me|te|se|mi|tu|su)\b/i.test(a);
+          const bIsAllEnglish = /^[a-zA-Z0-9\s\.,!?'"\-\(\)\/]+$/.test(b);
+          if (hasSpanishChars || aHasSpanishWord || (bIsAllEnglish && !/^[a-zA-Z0-9\s\.,!?'"\-\(\)\/]+$/.test(a))) {
+            parsed.push({ar: a, en: b});
+          } else {
+            parsed.push({ar: b, en: a});
+          }
+          return;
+        }
+      }
+    }
+  });
+
+  if (!parsed.length) {
+    const res = document.getElementById('uploadResult');
+    res.style.display = 'block';
+    res.textContent = '⚠ Could not parse any pairs. Try format: Arabic = English or English — Arabic';
+    return;
+  }
+
+  if (!db.categories[cat]) db.categories[cat] = [];
+  const before = db.categories[cat].length;
+  add(db, cat, parsed);
+  const added = db.categories[cat].length - before;
+  const dupes = parsed.length - added;
+  saveDB(db);
+
+  const res = document.getElementById('uploadResult');
+  res.style.display = 'block';
+  res.innerHTML = `<strong>✓ Added ${added} new items</strong> to "${cat}"${dupes>0?` (${dupes} duplicates skipped)`:''}`;
+  document.getElementById('pasteInput').value = '';
+  toast(`+${added} items added!`);
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+// ============================================================
+// DELETE VOCAB
+// ============================================================
+function deleteVocabAt(cat, index, fromWeak) {
+  const items = db.categories[cat];
+  if (!items || index < 0 || index >= items.length) return;
+  const item = items[index];
+  if (!confirm(`Delete "${item.ar}" → "${item.en}"?\n\nThis cannot be undone (use Export/Import for backup).`)) return;
+
+  const key = srsKey(item);
+  items.splice(index, 1);
+
+  // If no remaining vocab entry uses this Arabic, also drop its SRS record
+  const stillUsed = Object.values(db.categories).flat().some(i => srsKey(i) === key);
+  if (!stillUsed && srs[key]) {
+    delete srs[key];
+    saveSRS(srs);
+  }
+
+  // If category is now empty, remove it
+  if (items.length === 0) {
+    delete db.categories[cat];
+  }
+
+  saveDB(db);
+  toast(`Removed: ${item.ar}`);
+
+  // Re-render whatever view they're on
+  if (currentTab === 'browse') renderBrowse();
+  if (currentTab === 'review') {
+    // Rebuild queue in case the deleted card was in it
+    srsDueQueue = srsDueQueue.filter(q => srsKey(q) !== key);
+    renderSRSStats();
+    renderSRSCard();
+    renderWeakWords();
+  }
+  updateNavBadge();
+}
+
+// Helper to find the index of a vocab item across categories (for weak-list deletes)
+function findVocabIndex(arabic, english) {
+  for (const [cat, items] of Object.entries(db.categories)) {
+    const idx = items.findIndex(i => i.ar === arabic && i.en === english);
+    if (idx !== -1) return { cat, index: idx };
+  }
+  return null;
+}
+
+function deleteVocabByValue(arabic, english) {
+  const loc = findVocabIndex(arabic, english);
+  if (loc) deleteVocabAt(loc.cat, loc.index, true);
+}
+
+function deleteCurrentSRSCard() {
+  if (!srsDueQueue.length || srsCurrentIndex >= srsDueQueue.length) return;
+  const item = srsDueQueue[srsCurrentIndex];
+  const loc = findVocabIndex(item.ar, item.en);
+  if (!loc) {
+    toast('Could not find this card in vocab.');
+    return;
+  }
+  deleteVocabAt(loc.cat, loc.index);
+}
+
+
+// ============================================================
+// INIT
+// ============================================================
+renderBrowse();
+updateNavBadge();
+
+// ============================================================
+// KEYBOARD SHORTCUTS
+// ============================================================
+document.addEventListener('keydown', e => {
+  // Don't fire when typing in inputs/textareas
+  if (['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+
+  // REVIEW tab — q/w/o/p = again/hard/good/easy, space = flip, z = undo
+  if (currentTab === 'review') {
+    const ratings = { q: 0, w: 1, o: 2, p: 3 };
+    if (e.key === ' ' || e.key === 'Spacebar') {
+      e.preventDefault();
+      const inner = document.getElementById('srsCardInner');
+      if (inner && !inner.classList.contains('flipped')) srsFlipCard();
+    } else if (e.key === 'z' || e.key === 'Z') {
+      undoSRS();
+    } else if (ratings[e.key] !== undefined) {
+      const btns = document.getElementById('srsRatingBtns');
+      if (btns && btns.style.display !== 'none') {
+        const btnMap = { q: 0, w: 1, o: 2, p: 3 };
+        const btn = btns.querySelectorAll('.rate-btn')[btnMap[e.key]];
+        if (btn) { btn.style.transform = 'scale(0.92)'; setTimeout(() => btn.style.transform = '', 120); }
+        rateSRS(ratings[e.key]);
+      }
+    }
+  }
+});
+
+
+
+// ============================================================
+// FIREBASE CLOUD SYNC
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyBPHgWLSaG0cU6aCGI0OYi2xghNRsdbAjM",
+  authDomain: "arabic-app-e3048.firebaseapp.com",
+  projectId: "arabic-app-e3048",
+  storageBucket: "arabic-app-e3048.firebasestorage.app",
+  messagingSenderId: "935442318047",
+  appId: "1:935442318047:web:48893e78333f47c63e1f6a"
+};
+
+firebase.initializeApp(firebaseConfig);
+const fbAuth = firebase.auth();
+const fbStore = firebase.firestore();
+
+const CLOUD_DOC_PATH = 'spanish_userdata/main';
+const LAST_MODIFIED_KEY = 'espanol_last_modified';
+
+var cloudReady = false;
+var cloudDocRef = null;
+var syncTimer = null;
+var isSyncing = false;
+
+function setSyncStatus(status, msg) {
+  const el = document.getElementById('syncStatus');
+  const txt = document.getElementById('syncStatusText');
+  if (!el) return;
+  el.classList.remove('synced', 'syncing', 'offline', 'error');
+  el.classList.add(status);
+  const labels = { synced: 'synced', syncing: 'syncing', offline: 'offline', error: 'sync error' };
+  txt.textContent = msg || labels[status] || status;
+  el.title = msg || labels[status] || status;
+}
+
+async function initCloud() {
+  setSyncStatus('syncing', 'connecting');
+  try {
+    await fbAuth.signInAnonymously();
+    cloudDocRef = fbStore.doc(CLOUD_DOC_PATH);
+
+    const snap = await cloudDocRef.get();
+    const localTime = parseInt(localStorage.getItem(LAST_MODIFIED_KEY) || '0');
+
+    if (snap.exists) {
+      const data = snap.data();
+      const cloudTime = data.lastModified ? data.lastModified.toMillis() : 0;
+
+      if (cloudTime > localTime) {
+        // Cloud has newer data — adopt it
+        let changed = false;
+        if (data.vocab && data.vocab.categories) {
+          db = data.vocab;
+          saveDBLocal(db);
+          changed = true;
+        }
+        if (data.srs) {
+          srs = data.srs;
+          saveSRSLocal(srs);
+          changed = true;
+        }
+        if (data.meta) {
+          meta = data.meta;
+          saveMetaLocal(meta);
+          changed = true;
+        }
+        localStorage.setItem(LAST_MODIFIED_KEY, cloudTime.toString());
+        if (changed) {
+          // Re-render whichever tab is active
+          if (currentTab === 'browse') renderBrowse();
+          else if (currentTab === 'review') initReview();
+          renderBrowse(); // also refresh totals
+          updateNavBadge();
+        }
+      } else if (cloudTime < localTime || cloudTime === 0) {
+        // Local is newer — push it up
+        cloudReady = true;
+        await doCloudSync();
+      }
+    } else {
+      // No cloud doc yet — push local up to seed it
+      cloudReady = true;
+      await doCloudSync();
+    }
+
+    cloudReady = true;
+    setSyncStatus('synced');
+  } catch (err) {
+    console.error('Cloud init failed:', err);
+    setSyncStatus('error', 'offline');
+    // App still works from localStorage cache
+  }
+}
+
+function queueCloudSync() {
+  if (typeof cloudReady === 'undefined' || !cloudReady) return;
+  setSyncStatus('syncing');
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(doCloudSync, 1200);
+}
+
+async function doCloudSync() {
+  if (!cloudDocRef) return;
+  if (isSyncing) {
+    // Will retry on next change
+    return;
+  }
+  isSyncing = true;
+  try {
+    const now = Date.now();
+    await cloudDocRef.set({
+      vocab: db,
+      srs: srs,
+      meta: meta,
+      lastModified: firebase.firestore.FieldValue.serverTimestamp(),
+      clientTime: now,
+    });
+    localStorage.setItem(LAST_MODIFIED_KEY, now.toString());
+    setSyncStatus('synced');
+  } catch (err) {
+    console.error('Cloud sync failed:', err);
+    setSyncStatus('error');
+    // Retry in 5 sec
+    setTimeout(() => { if (cloudReady) queueCloudSync(); }, 5000);
+  } finally {
+    isSyncing = false;
+  }
+}
+
+// Network status awareness
+window.addEventListener('online', () => {
+  if (cloudReady) {
+    setSyncStatus('syncing', 'reconnecting');
+    queueCloudSync();
+  } else {
+    initCloud();
+  }
+});
+window.addEventListener('offline', () => {
+  setSyncStatus('offline');
+});
+
+// Kick off cloud sync
+initCloud();
+
+</script>
+</body>
+</html>
