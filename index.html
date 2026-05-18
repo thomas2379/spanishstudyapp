@@ -646,6 +646,112 @@
   .verb-conjugations { display: none; padding-left: 0.6rem; background: rgba(255,255,255,0.5); }
   .verb-group.open .verb-conjugations { display: block; }
 
+  /* USER PICKER */
+  .user-picker-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(16,32,25,0.55);
+    backdrop-filter: blur(6px);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  .user-picker-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(200,149,42,0.3);
+    border-radius: 8px;
+    padding: 2rem 1.75rem;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: 0 10px 60px rgba(0,0,0,0.25);
+    text-align: center;
+  }
+  .user-picker-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    color: var(--rust);
+    font-weight: 700;
+    font-style: italic;
+    margin-bottom: 0.25rem;
+  }
+  .user-picker-subtitle {
+    font-size: 0.75rem;
+    color: var(--mist);
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .user-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .user-pick-btn {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.95rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid rgba(200,149,42,0.3);
+    background: var(--card-bg);
+    color: var(--nile);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .user-pick-btn:hover {
+    background: rgba(220,123,64,0.08);
+    border-color: var(--gold);
+    transform: translateY(-1px);
+  }
+  .user-pick-name {
+    font-weight: 600;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+  }
+  .user-pick-sub {
+    font-size: 0.7rem;
+    color: var(--mist);
+    font-style: italic;
+  }
+  .user-pick-btn.add-user {
+    color: var(--mist);
+    font-size: 0.8rem;
+    border-style: dashed;
+    justify-content: center;
+  }
+
+  /* USER PILL IN HEADER */
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    font-size: 0.7rem;
+    color: var(--sand);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .user-pill:hover {
+    background: rgba(255,255,255,0.1);
+  }
+  .user-pill-name {
+    color: var(--gold-light);
+    font-weight: 500;
+  }
+
+  @media (max-width: 600px) {
+    .user-pill { font-size: 0.65rem; padding: 0.22rem 0.55rem; }
+    .user-picker-card { padding: 1.5rem 1.25rem; }
+  }
   /* SYNC INDICATOR */
   .sync-status {
     display: flex;
@@ -684,6 +790,26 @@
 </head>
 <body>
 
+<!-- USER PICKER MODAL -->
+<div id="userPicker" class="user-picker-overlay" style="display:none">
+  <div class="user-picker-card">
+    <div class="user-picker-title">¿Quién estudia?</div>
+    <div class="user-picker-subtitle">Who's using the app?</div>
+    <div class="user-picker-list" id="userPickerList">
+      <!-- filled by JS -->
+    </div>
+    <div id="userPickerAdd" style="display:none;margin-top:0.75rem">
+      <input id="userPickerInput" type="text" placeholder="Type a name (e.g., Lucas)" maxlength="24"
+        style="width:100%;font-family:'Manrope',sans-serif;font-size:0.9rem;padding:0.7rem 0.9rem;border:1px solid rgba(200,149,42,0.4);border-radius:4px;background:white;color:var(--ink);outline:none;margin-bottom:0.6rem">
+      <div style="display:flex;gap:0.5rem">
+        <button class="ctrl-btn" onclick="confirmAddUser()" style="flex:1">Continue</button>
+        <button class="ctrl-btn ghost" onclick="hideAddUser()" style="flex:0">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 <header>
   <div class="logo">
     <span class="logo-ar">Español</span>
@@ -698,12 +824,15 @@
     <span class="sync-dot"></span>
     <span id="syncStatusText">offline</span>
   </div>
+  <div class="user-pill" id="userPill" onclick="switchUser()" title="Switch user" style="display:none">
+    <span>👤</span>
+    <span class="user-pill-name" id="userPillName">—</span>
+  </div>
 </header>
 
 <nav>
   <button class="active" onclick="showTab('browse')">Browse</button>
   <button onclick="showTab('review')">Flashcards <span id="navDueBadge" style="display:none;background:var(--rust);color:white;border-radius:10px;padding:0.1rem 0.4rem;font-size:0.65rem;margin-left:0.3rem"></span></button>
-  <button onclick="showTab('upload')">+ Add / Export</button>
 </nav>
 
 <main>
@@ -762,59 +891,6 @@
 
 
 
-  <!-- UPLOAD TAB -->
-  <div id="tab-upload" style="display:none">
-    <div class="section-title">Add Material</div>
-    <div class="upload-area">
-      <div class="info-box">
-        <strong>How it works:</strong> Paste vocabulary or sentences in any format — your lesson notes, word lists, verb conjugations. Claude will parse it and add new items without duplicates. 
-        Accepted formats: <em>Arabic = English</em>, <em>English — Arabic</em>, plain word lists, or sentence pairs.
-      </div>
-      <div>
-        <div style="font-size:0.72rem;color:var(--mist);margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.08em;">Paste your lesson content</div>
-        <textarea class="paste-area" id="pasteInput" placeholder="e.g.
-Ketaab = book
-Sa7ba = female friend
-Ana baroo7 el gym = I go to the gym
-
-Or just paste raw lesson notes — it'll figure it out."></textarea>
-      </div>
-      <div style="font-size:0.72rem;color:var(--mist)">Category (optional):</div>
-      <input type="text" id="uploadCat" placeholder="e.g. Lesson 5, Food, Body parts..." 
-        style="font-family:'Manrope',sans-serif;font-size:0.78rem;padding:0.6rem 0.9rem;border:1px solid rgba(200,149,42,0.3);border-radius:3px;background:var(--card-bg);color:var(--ink);width:100%;outline:none">
-      <div class="upload-actions">
-        <button class="ctrl-btn" onclick="processUpload()">Parse & Add</button>
-        <button class="ctrl-btn ghost" onclick="document.getElementById('pasteInput').value=''">Clear</button>
-      </div>
-      <div id="uploadResult" style="display:none" class="info-box"></div>
-
-      <!-- EXPORT / IMPORT -->
-      <div style="margin-top:1rem">
-        <div class="section-title" style="font-size:1.1rem">Export & Import</div>
-        <div class="info-box" style="margin-bottom:1rem">
-          <strong>Save your data:</strong> Export downloads a JSON file with all your vocab <em>and</em> SRS progress. When you get a new version of the app, import that file to pick up exactly where you left off — no data lost.
-        </div>
-        <div class="export-box">
-          <div>
-            <div class="export-label">📥 Export all data</div>
-            <div class="export-sub">Vocab + SRS progress → espanol_backup.json</div>
-          </div>
-          <button class="ctrl-btn" onclick="exportData()">Download backup</button>
-        </div>
-        <div class="export-box" style="margin-top:0.75rem">
-          <div>
-            <div class="export-label">📤 Import backup</div>
-            <div class="export-sub">Load a espanol_backup.json — merges without duplicates</div>
-          </div>
-          <label class="ctrl-btn" style="cursor:pointer">
-            Load file
-            <input type="file" accept=".json" onchange="importData(event)" style="display:none">
-          </label>
-        </div>
-        <div id="importResult" style="display:none;margin-top:0.75rem" class="info-box"></div>
-      </div>
-    </div>
-  </div>
 </main>
 
 <div class="toast" id="toast"></div>
@@ -856,7 +932,7 @@ function initDB() {
   const db = existing || { categories: {} };
 
   // ---- GENDER & ARTICLES ----
-  add(db, 'Gender & Articles', [
+  add(db, 'Gender', [
     {ar:'el hombre', en:'the man'},
     {ar:'un hombre', en:'a man'},
     {ar:'la mujer', en:'the woman'},
@@ -867,7 +943,7 @@ function initDB() {
     {ar:'unas mujeres', en:'some women'},
     {ar:'el mundo', en:'the world'},
     {ar:'la cerveza', en:'the beer'},
-    {ar:'el ordenador', en:'the computer'},
+    {ar:'el computador', en:'the computer (Colombian)'},
     {ar:'el porcentaje', en:'the percentage'},
     {ar:'el programa', en:'the program'},
     {ar:'el problema', en:'the problem'},
@@ -881,7 +957,7 @@ function initDB() {
   ]);
 
   // ---- DEMONSTRATIVES ----
-  add(db, 'Demonstratives', [
+  add(db, 'This & That', [
     {ar:'este', en:'this (m sg)'},
     {ar:'esta', en:'this (f sg)'},
     {ar:'estos', en:'these (m pl)'},
@@ -1249,7 +1325,7 @@ function initDB() {
   ]);
 
   // ---- COGNATES (100 Words You Already Know) ----
-  add(db, 'Easy Cognates', [
+  add(db, 'Similar to English', [
     {ar:'actor', en:'actor'},
     {ar:'color', en:'color'},
     {ar:'director', en:'director'},
@@ -1363,6 +1439,236 @@ function initDB() {
     {ar:'les gustan', en:'they like (them)', verb:'gustar', verbEn:'to like'},
     // hay
     {ar:'hay', en:'there is / there are', verb:'haber', verbEn:'there is/are'},
+    // comer (regular -er)
+    {ar:'como', en:'I eat', verb:'comer', verbEn:'to eat'},
+    {ar:'comes', en:'you eat', verb:'comer', verbEn:'to eat'},
+    {ar:'come', en:'he/she eats', verb:'comer', verbEn:'to eat'},
+    {ar:'comemos', en:'we eat', verb:'comer', verbEn:'to eat'},
+    {ar:'coméis', en:'you all eat', verb:'comer', verbEn:'to eat'},
+    {ar:'comen', en:'they/you all (Col.) eat', verb:'comer', verbEn:'to eat'},
+    // hablar (regular -ar)
+    {ar:'hablo', en:'I speak', verb:'hablar', verbEn:'to speak'},
+    {ar:'hablas', en:'you speak', verb:'hablar', verbEn:'to speak'},
+    {ar:'habla', en:'he/she speaks', verb:'hablar', verbEn:'to speak'},
+    {ar:'hablamos', en:'we speak', verb:'hablar', verbEn:'to speak'},
+    {ar:'habláis', en:'you all speak', verb:'hablar', verbEn:'to speak'},
+    {ar:'hablan', en:'they/you all (Col.) speak', verb:'hablar', verbEn:'to speak'},
+    // trabajar (regular -ar)
+    {ar:'trabajo', en:'I work', verb:'trabajar', verbEn:'to work'},
+    {ar:'trabajas', en:'you work', verb:'trabajar', verbEn:'to work'},
+    {ar:'trabaja', en:'he/she works', verb:'trabajar', verbEn:'to work'},
+    {ar:'trabajamos', en:'we work', verb:'trabajar', verbEn:'to work'},
+    {ar:'trabajáis', en:'you all work', verb:'trabajar', verbEn:'to work'},
+    {ar:'trabajan', en:'they/you all (Col.) work', verb:'trabajar', verbEn:'to work'},
+    // estudiar (regular -ar)
+    {ar:'estudio', en:'I study', verb:'estudiar', verbEn:'to study'},
+    {ar:'estudias', en:'you study', verb:'estudiar', verbEn:'to study'},
+    {ar:'estudia', en:'he/she studies', verb:'estudiar', verbEn:'to study'},
+    {ar:'estudiamos', en:'we study', verb:'estudiar', verbEn:'to study'},
+    {ar:'estudiáis', en:'you all study', verb:'estudiar', verbEn:'to study'},
+    {ar:'estudian', en:'they/you all (Col.) study', verb:'estudiar', verbEn:'to study'},
+    // dormir (o→ue vowel change)
+    {ar:'duermo', en:'I sleep', verb:'dormir', verbEn:'to sleep'},
+    {ar:'duermes', en:'you sleep', verb:'dormir', verbEn:'to sleep'},
+    {ar:'duerme', en:'he/she sleeps', verb:'dormir', verbEn:'to sleep'},
+    {ar:'dormimos', en:'we sleep', verb:'dormir', verbEn:'to sleep'},
+    {ar:'dormís', en:'you all sleep', verb:'dormir', verbEn:'to sleep'},
+    {ar:'duermen', en:'they/you all (Col.) sleep', verb:'dormir', verbEn:'to sleep'},
+    // leer
+    {ar:'leo', en:'I read', verb:'leer', verbEn:'to read'},
+    {ar:'lees', en:'you read', verb:'leer', verbEn:'to read'},
+    {ar:'lee', en:'he/she reads', verb:'leer', verbEn:'to read'},
+    {ar:'leemos', en:'we read', verb:'leer', verbEn:'to read'},
+    {ar:'leéis', en:'you all read', verb:'leer', verbEn:'to read'},
+    {ar:'leen', en:'they/you all (Col.) read', verb:'leer', verbEn:'to read'},
+    // escribir
+    {ar:'escribo', en:'I write', verb:'escribir', verbEn:'to write'},
+    {ar:'escribes', en:'you write', verb:'escribir', verbEn:'to write'},
+    {ar:'escribe', en:'he/she writes', verb:'escribir', verbEn:'to write'},
+    {ar:'escribimos', en:'we write', verb:'escribir', verbEn:'to write'},
+    {ar:'escribís', en:'you all write', verb:'escribir', verbEn:'to write'},
+    {ar:'escriben', en:'they/you all (Col.) write', verb:'escribir', verbEn:'to write'},
+    // hacer (-go verb)
+    {ar:'hago', en:'I do/make', verb:'hacer', verbEn:'to do/make'},
+    {ar:'haces', en:'you do/make', verb:'hacer', verbEn:'to do/make'},
+    {ar:'hace', en:'he/she does/makes', verb:'hacer', verbEn:'to do/make'},
+    {ar:'hacemos', en:'we do/make', verb:'hacer', verbEn:'to do/make'},
+    {ar:'hacéis', en:'you all do/make', verb:'hacer', verbEn:'to do/make'},
+    {ar:'hacen', en:'they/you all (Col.) do/make', verb:'hacer', verbEn:'to do/make'},
+    // ver (irregular)
+    {ar:'veo', en:'I see', verb:'ver', verbEn:'to see'},
+    {ar:'ves', en:'you see', verb:'ver', verbEn:'to see'},
+    {ar:'ve', en:'he/she sees', verb:'ver', verbEn:'to see'},
+    {ar:'vemos', en:'we see', verb:'ver', verbEn:'to see'},
+    {ar:'veis', en:'you all see', verb:'ver', verbEn:'to see'},
+    {ar:'ven', en:'they/you all (Col.) see', verb:'ver', verbEn:'to see'},
+    // decir (-go + vowel)
+    {ar:'digo', en:'I say', verb:'decir', verbEn:'to say'},
+    {ar:'dices', en:'you say', verb:'decir', verbEn:'to say'},
+    {ar:'dice', en:'he/she says', verb:'decir', verbEn:'to say'},
+    {ar:'decimos', en:'we say', verb:'decir', verbEn:'to say'},
+    {ar:'decís', en:'you all say', verb:'decir', verbEn:'to say'},
+    {ar:'dicen', en:'they/you all (Col.) say', verb:'decir', verbEn:'to say'},
+  ]);
+
+  
+  // ---- COLOMBIAN FOOD (20 iconic dishes/drinks) ----
+  add(db, 'Colombian Food', [
+    {ar:'la arepa', en:'corn flatbread'},
+    {ar:'la bandeja paisa', en:'traditional Antioquian platter'},
+    {ar:'el ajiaco', en:'chicken & potato soup (Bogotá)'},
+    {ar:'el sancocho', en:'hearty meat & root vegetable stew'},
+    {ar:'las empanadas', en:'fried filled pastries'},
+    {ar:'la lechona', en:'stuffed roasted pork (Tolima)'},
+    {ar:'los tamales', en:'corn dough wrapped in banana leaves'},
+    {ar:'los patacones', en:'twice-fried green plantains'},
+    {ar:'el mondongo', en:'tripe soup'},
+    {ar:'el chicharrón', en:'fried pork belly'},
+    {ar:'los buñuelos', en:'fried cheese balls'},
+    {ar:'el pandebono', en:'cheese bread'},
+    {ar:'la almojábana', en:'rolled cheese bread'},
+    {ar:'la changua', en:'milk & egg breakfast soup'},
+    {ar:'el calentado', en:'reheated rice & beans breakfast'},
+    {ar:'la mazamorra', en:'corn porridge'},
+    {ar:'el postre de tres leches', en:'three milks cake'},
+    {ar:'las obleas', en:'wafers with arequipe (caramel)'},
+    {ar:'el tinto', en:'small black coffee (Colombian)'},
+    {ar:'el aguardiente', en:'anise liquor (Colombian)'},
+  ]);
+
+  // ---- HOUSE & ROOMS ----
+  add(db, 'House & Rooms', [
+    {ar:'la casa', en:'house'},
+    {ar:'el apartamento', en:'apartment'},
+    {ar:'la habitación', en:'room'},
+    {ar:'el cuarto', en:'room (Colombian)'},
+    {ar:'el dormitorio', en:'bedroom'},
+    {ar:'la sala', en:'living room'},
+    {ar:'el comedor', en:'dining room'},
+    {ar:'la cocina', en:'kitchen'},
+    {ar:'el baño', en:'bathroom'},
+    {ar:'el jardín', en:'garden'},
+    {ar:'el balcón', en:'balcony'},
+    {ar:'la puerta', en:'door'},
+    {ar:'la ventana', en:'window'},
+    {ar:'la mesa', en:'table'},
+    {ar:'la silla', en:'chair'},
+    {ar:'la cama', en:'bed'},
+    {ar:'el sofá', en:'sofa'},
+    {ar:'el televisor', en:'TV'},
+    {ar:'la nevera', en:'fridge (Colombian)'},
+    {ar:'la estufa', en:'stove'},
+    {ar:'el escritorio', en:'desk'},
+    {ar:'el armario', en:'closet/wardrobe'},
+    {ar:'la ducha', en:'shower'},
+    {ar:'el espejo', en:'mirror'},
+    {ar:'la lámpara', en:'lamp'},
+  ]);
+
+  // ---- WEATHER ----
+  add(db, 'Weather', [
+    {ar:'el clima', en:'weather/climate'},
+    {ar:'hace sol', en:"it's sunny"},
+    {ar:'hace calor', en:"it's hot"},
+    {ar:'hace frío', en:"it's cold"},
+    {ar:'hace fresco', en:"it's cool"},
+    {ar:'llueve', en:"it's raining"},
+    {ar:'está lloviendo', en:"it's raining (right now)"},
+    {ar:'está nublado', en:"it's cloudy"},
+    {ar:'está despejado', en:"it's clear"},
+    {ar:'el aguacero', en:'heavy rain/downpour'},
+    {ar:'la brisa', en:'breeze'},
+    {ar:'la temperatura', en:'temperature'},
+    {ar:'la lluvia', en:'rain'},
+    {ar:'el sol', en:'sun'},
+    {ar:'la nube', en:'cloud'},
+    {ar:'el viento', en:'wind'},
+    {ar:'la tormenta', en:'storm'},
+    {ar:'húmedo', en:'humid'},
+    {ar:'caluroso', en:'hot/warm (climate)'},
+    {ar:'la temporada de lluvias', en:'rainy season'},
+  ]);
+
+  // ---- SUBJECT PRONOUNS (Colombian usage — no vosotros) ----
+  add(db, 'Pronouns', [
+    {ar:'yo', en:'I'},
+    {ar:'tú', en:'you (informal)'},
+    {ar:'vos', en:'you (informal, regional Colombian)'},
+    {ar:'usted', en:'you (formal — common in Colombia)'},
+    {ar:'él', en:'he'},
+    {ar:'ella', en:'she'},
+    {ar:'nosotros', en:'we (m or mixed)'},
+    {ar:'nosotras', en:'we (f)'},
+    {ar:'ustedes', en:'you all (Colombian uses for both formal & informal plural)'},
+    {ar:'ellos', en:'they (m or mixed)'},
+    {ar:'ellas', en:'they (f)'},
+  ]);
+
+  // ---- FREQUENCY ADVERBS ----
+  add(db, 'Frequency', [
+    {ar:'siempre', en:'always'},
+    {ar:'nunca', en:'never'},
+    {ar:'a veces', en:'sometimes'},
+    {ar:'a menudo', en:'often'},
+    {ar:'frecuentemente', en:'frequently'},
+    {ar:'casi nunca', en:'almost never'},
+    {ar:'casi siempre', en:'almost always'},
+    {ar:'normalmente', en:'normally'},
+    {ar:'generalmente', en:'generally'},
+    {ar:'todos los días', en:'every day'},
+    {ar:'a diario', en:'daily'},
+    {ar:'también', en:'also/too'},
+    {ar:'tampoco', en:'neither/either'},
+    {ar:'ya', en:'already'},
+    {ar:'todavía', en:'still/yet'},
+    {ar:'ahora', en:'now'},
+    {ar:'luego', en:'later'},
+    {ar:'temprano', en:'early'},
+    {ar:'tarde', en:'late'},
+  ]);
+
+  // ---- TRANSPORT (Colombian) ----
+  add(db, 'Transport', [
+    {ar:'el carro', en:'car (Colombian: carro, not coche)'},
+    {ar:'el bus', en:'bus'},
+    {ar:'la buseta', en:'small bus (Colombian)'},
+    {ar:'el TransMilenio', en:'BRT bus (Bogotá)'},
+    {ar:'el taxi', en:'taxi'},
+    {ar:'el avión', en:'airplane'},
+    {ar:'la bicicleta', en:'bicycle'},
+    {ar:'la moto', en:'motorcycle'},
+    {ar:'el tren', en:'train'},
+    {ar:'el barco', en:'boat/ship'},
+    {ar:'el metro', en:'subway'},
+    {ar:'a pie', en:'on foot'},
+    {ar:'la calle', en:'street'},
+    {ar:'la carrera', en:'avenue (Colombian)'},
+    {ar:'el semáforo', en:'traffic light'},
+    {ar:'la gasolina', en:'gasoline'},
+  ]);
+
+  // ---- ANIMALS ----
+  add(db, 'Animals', [
+    {ar:'el perro', en:'dog'},
+    {ar:'la perra', en:'female dog'},
+    {ar:'el gato', en:'cat'},
+    {ar:'la gata', en:'female cat'},
+    {ar:'el pájaro', en:'bird'},
+    {ar:'el pez', en:'fish'},
+    {ar:'los peces', en:'fish (plural)'},
+    {ar:'la vaca', en:'cow'},
+    {ar:'el caballo', en:'horse'},
+    {ar:'el cerdo', en:'pig'},
+    {ar:'la gallina', en:'hen'},
+    {ar:'el pollo', en:'chicken'},
+    {ar:'la oveja', en:'sheep'},
+    {ar:'el conejo', en:'rabbit'},
+    {ar:'el ratón', en:'mouse'},
+    {ar:'la mariposa', en:'butterfly'},
+    {ar:'la abeja', en:'bee'},
+    {ar:'la araña', en:'spider'},
+    {ar:'el mono', en:'monkey'},
+    {ar:'el loro', en:'parrot'},
   ]);
 
   saveDB(db);
@@ -1619,11 +1925,11 @@ function updateNavBadge() {
 // ============================================================
 function showTab(tab) {
   currentTab = tab;
-  ['browse','review','upload'].forEach(t => {
+  ['browse','review'].forEach(t => {
     document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
   });
   document.querySelectorAll('nav button').forEach((b,i) => {
-    b.classList.toggle('active', ['browse','review','upload'][i]===tab);
+    b.classList.toggle('active', ['browse','review'][i]===tab);
   });
   if (tab==='browse') renderBrowse();
   if (tab==='review') initReview();
@@ -2236,7 +2542,7 @@ firebase.initializeApp(firebaseConfig);
 const fbAuth = firebase.auth();
 const fbStore = firebase.firestore();
 
-const CLOUD_DOC_PATH = 'spanish_userdata/main';
+let CLOUD_DOC_PATH = 'spanish_userdata/main'; // overridden once user is selected
 const LAST_MODIFIED_KEY = 'espanol_last_modified';
 
 var cloudReady = false;
@@ -2362,8 +2668,95 @@ window.addEventListener('offline', () => {
   setSyncStatus('offline');
 });
 
-// Kick off cloud sync
-initCloud();
+// User picker — must run before cloud sync starts
+const USER_KEY_LS = 'espanol_current_user';
+const PRESET_USERS = [
+  { name: 'Yvonne', sub: 'Mum' },
+  { name: 'Larissa', sub: '' },
+];
+
+function userPathKey(name) {
+  return (name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '_').replace(/^_+|_+$/g, '') || 'default';
+}
+
+function showUserPicker() {
+  const list = document.getElementById('userPickerList');
+  list.innerHTML = PRESET_USERS.map(u => `
+    <button class="user-pick-btn" onclick="selectUser('${u.name}')">
+      <span class="user-pick-name">${u.name}</span>
+      ${u.sub ? `<span class="user-pick-sub">${u.sub}</span>` : ''}
+    </button>
+  `).join('') + `
+    <button class="user-pick-btn add-user" onclick="showAddUser()">+ Add new user</button>
+  `;
+  document.getElementById('userPickerAdd').style.display = 'none';
+  document.getElementById('userPicker').style.display = 'flex';
+}
+
+function showAddUser() {
+  document.getElementById('userPickerAdd').style.display = 'block';
+  const inp = document.getElementById('userPickerInput');
+  inp.value = '';
+  setTimeout(() => inp.focus(), 60);
+  inp.onkeydown = (e) => { if (e.key === 'Enter') confirmAddUser(); };
+}
+
+function hideAddUser() {
+  document.getElementById('userPickerAdd').style.display = 'none';
+}
+
+function confirmAddUser() {
+  const name = (document.getElementById('userPickerInput').value || '').trim();
+  if (!name) { toast('Please type a name'); return; }
+  if (name.length > 24) { toast('Name too long (max 24 chars)'); return; }
+  selectUser(name);
+}
+
+function selectUser(name) {
+  localStorage.setItem(USER_KEY_LS, name);
+  CLOUD_DOC_PATH = 'spanish_userdata/' + userPathKey(name);
+  document.getElementById('userPicker').style.display = 'none';
+  updateUserPill();
+  // Clear cached local data so we don't show previous user's data while cloud loads
+  // (cloud will reseed localStorage on init)
+  initCloud();
+}
+
+function switchUser() {
+  if (!confirm("Switch user? The app will reload and ask who's studying.")) return;
+  localStorage.removeItem(USER_KEY_LS);
+  // Also clear cached data so next user sees their own data
+  localStorage.removeItem(DB_KEY);
+  localStorage.removeItem(SRS_KEY);
+  localStorage.removeItem(META_KEY);
+  localStorage.removeItem(LAST_MODIFIED_KEY);
+  location.reload();
+}
+
+function updateUserPill() {
+  const name = localStorage.getItem(USER_KEY_LS);
+  const pill = document.getElementById('userPill');
+  const nameEl = document.getElementById('userPillName');
+  if (name && pill && nameEl) {
+    nameEl.textContent = name;
+    pill.style.display = 'flex';
+  } else if (pill) {
+    pill.style.display = 'none';
+  }
+}
+
+// Boot: either resume existing user or show picker
+(function bootUserFlow() {
+  const existing = localStorage.getItem(USER_KEY_LS);
+  if (existing) {
+    CLOUD_DOC_PATH = 'spanish_userdata/' + userPathKey(existing);
+    updateUserPill();
+    initCloud();
+  } else {
+    showUserPicker();
+  }
+})();
 
 </script>
 </body>
